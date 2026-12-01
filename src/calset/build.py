@@ -1,0 +1,137 @@
+"""Write a calibration set to disk: audio, pulse sidecars, manifest and header.
+
+The only module that touches the filesystem. Signals and truth come from `calset.catalogue`.
+A set is immutable: building into an existing folder is refused, so a published set can
+never be silently overwritten.
+
+Layout under <out>/<set_id>/:
+  native/<family>/<group>/sr<rate>/<stem>_32bitfloat.wav   float32, as generated
+  native/<family>/<group>/sr<rate>/<stem>_16bit.wav        PCM 16-bit of the same signal
+  native/<family>/<group>/sr<rate>/<stem>_pulses.csv       one row per pulse (perturbation)
+  manifest.jsonl          one record per signal: id, group, role, params, files, sha256, truth
+  manifest_header.json    set id, time, package and library versions, counts
+
+Paths in the manifest are relative to the set folder; no user names or absolute paths are
+recorded (spec Part 1, fix 7).
+
+Usage: py -3.11 -m calset.build --out <folder> --set-id <id> [--group <group> ...]
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import platform
+from datetime import datetime, timezone
+from importlib.metadata import version
+from pathlib import Path
+from typing import Iterable, List, Optional
+
+import numpy as np
+import soundfile as sf
+
+from calset import __version__
+from calset import catalogue as c
+from calset import perturbation_truth as t
+
+BIT_DEPTHS = (("32bitfloat", "FLOAT"), ("16bit", "PCM_16"))
+LIBRARIES = ("numpy", "scipy", "soundfile", "praat-parselmouth", "librosa")
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def jsonable(x):
+    if isinstance(x, dict):
+        return {k: jsonable(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [jsonable(v) for v in x]
+    if isinstance(x, (np.floating, np.integer)):
+        return x.item()
+    if isinstance(x, float) and not np.isfinite(x):
+        return None
+    return x
+
+
+def location(spec: c.SignalSpec):
+    """Folder (relative) and file stem for a spec id such as pert/jitter_pulses/sr16000/j0.020/s01."""
+    parts = spec.id.split("/")
+    return Path("native", *parts[:3]), "_".join(parts[3:]) or "signal"
+
+
+def write_sidecar(path: Path, rows: List[dict]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+
+def write_set(specs: Iterable[c.SignalSpec], out: Path, set_id: str) -> Path:
+    root = Path(out) / set_id
+    if root.exists():
+        raise FileExistsError(f"{root} exists - sets are immutable; choose a new set id")
+    root.mkdir(parents=True)
+    created = datetime.now(timezone.utc).isoformat()
+    n_files = n_signals = 0
+    with (root / "manifest.jsonl").open("w", encoding="utf-8") as man:
+        for spec in specs:
+            sig, train = spec.build()
+            folder, stem = location(spec)
+            (root / folder).mkdir(parents=True, exist_ok=True)
+            files = []
+            for bits, subtype in BIT_DEPTHS:
+                rel = folder / f"{stem}_{bits}.wav"
+                sf.write(str(root / rel), np.asarray(sig), spec.sr, subtype=subtype)
+                files.append({"file": rel.as_posix(), "bits": bits, "sha256": sha256_file(root / rel)})
+                n_files += 1
+            rel_side = folder / f"{stem}_pulses.csv"
+            write_sidecar(root / rel_side, t.pulse_sidecar(train))
+            record = {
+                "id": spec.id,
+                "group": spec.group,
+                "role": spec.role,
+                "sr": spec.sr,
+                "params": spec.params,
+                "files": files,
+                "pulses": {"file": rel_side.as_posix(), "sha256": sha256_file(root / rel_side)},
+                "signal_sha256": hashlib.sha256(np.ascontiguousarray(sig).tobytes()).hexdigest(),
+                "truth": c.truth_for(spec, train),
+            }
+            man.write(json.dumps(jsonable(record)) + "\n")
+            n_signals += 1
+    header = {
+        "set_id": set_id,
+        "created_utc": created,
+        "package": {"name": "mare-calset", "version": __version__},
+        "python": platform.python_version(),
+        "libraries": {lib: version(lib) for lib in LIBRARIES},
+        "counts": {"signals": n_signals, "audio_files": n_files},
+        "layout": __doc__.split("Layout under <out>/<set_id>/:")[1].split("Paths in")[0].strip(),
+    }
+    (root / "manifest_header.json").write_text(json.dumps(header, indent=2), encoding="utf-8")
+    return root
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--set-id", required=True)
+    ap.add_argument("--group", action="append", help="only these groups (repeatable)")
+    args = ap.parse_args(argv)
+    specs = c.perturbation_specs()
+    if args.group:
+        specs = (s for s in specs if s.group in set(args.group))
+    root = write_set(specs, args.out, args.set_id)
+    print(json.loads((root / "manifest_header.json").read_text(encoding="utf-8"))["counts"], "->", root)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
