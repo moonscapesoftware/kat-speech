@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mare-calset"            # working name; the public name is undecided
+version = "0.0.1"
+description = "Generators and documentation for a known-answer calibration set for speech measurement tools."
+readme = "README.md"
+requires-python = ">=3.11"
+# Licence: not chosen yet (see docs/PROVENANCE.md, open item on Parselmouth / GPL).
+# Dependencies are declared, not vendored: users install their own copies.
+# Pinned to the versions that built calset_2026-09-26_v1 (its manifest_header.json),
+# because bit-exact reproduction depends on them.
+dependencies = [
+    "numpy==1.24.4",
+    "scipy==1.15.3",
+    "praat-parselmouth==0.4.7",
+    "librosa==0.11.0",
+    "soundfile==0.13.1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

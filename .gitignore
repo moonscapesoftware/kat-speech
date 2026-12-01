@@ -1,0 +1,14 @@
+# Audio is cargo, not code: never committed
+*.wav
+*.flac
+*.mp3
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+# Custodian working files stay local
+_CUSTODIAN/
