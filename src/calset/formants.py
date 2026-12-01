@@ -19,7 +19,7 @@ this module is the only one that needs it.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from typing import Dict, Tuple
+from typing import Dict, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -99,8 +99,20 @@ HILLENBRAND_VOWELS: Dict[Tuple[str, str], KlattVowel] = {
 }
 
 
-def render(v: KlattVowel, sr: int) -> np.ndarray:
-    """Render natively at `sr`; returns float64 exactly as Praat produced it."""
+def render(
+    v: KlattVowel,
+    sr: int,
+    f0_points: Optional[Sequence[Tuple[float, float]]] = None,
+    f2_points: Optional[Sequence[Tuple[float, float]]] = None,
+    zero_flutter: bool = False,
+) -> np.ndarray:
+    """Render natively at `sr`; returns float64 exactly as Praat produced it.
+
+    f0_points / f2_points replace the grid's pitch or F2 tier with these (time, Hz) points.
+    zero_flutter writes an explicit flutter point of 0 (the contour voices of validation
+    dictionary 4.68 do this); the steady vowels leave the flutter tier empty, which Praat
+    also treats as no flutter.
+    """
     from parselmouth.praat import call
 
     grid = call(
@@ -118,6 +130,17 @@ def render(v: KlattVowel, sr: int) -> np.ndarray:
         v.bandwidth_fraction,
         v.formant_frequency_interval,
     )
+    if f0_points is not None:
+        call(grid, "Remove pitch points between...", 0.0, v.duration)
+        for t, hz in f0_points:
+            call(grid, "Add pitch point...", float(t), float(hz))
+    if f2_points is not None:
+        call(grid, "Remove oral formant frequency points...", 2, 0.0, v.duration)
+        for t, hz in f2_points:
+            call(grid, "Add oral formant frequency point...", 2, float(t), float(hz))
+    if zero_flutter:
+        call(grid, "Remove flutter points between...", 0.0, v.duration)
+        call(grid, "Add flutter point...", 0.0, 0.0)
     s = RENDER
     snd = call(
         grid,
@@ -177,3 +200,36 @@ def truth(v: KlattVowel, sr: int) -> Dict:
         "tolerance": tolerance(v),
         "klatt": {k: val for k, val in asdict(v).items() if k not in ("name", "source")},
     }
+
+
+# ------------------------------------------------------------------ formant movement (F2 glides)
+TIER_STEP_S = 0.001  # tier points every 1 ms, as in validation dictionary 4.68
+
+F2_MOVEMENT = {  # name: (F2 at t = 0, F2 rate in Hz per second); duration 1.6 s
+    "f2_steady_1500": (1500.0, 0.0),
+    "f2_glide_400hz_s": (1200.0, 400.0),
+    "f2_glide_800hz_s": (1000.0, 800.0),
+}
+F2_MOVEMENT_VOICE = KlattVowel("f2_movement", 120.0, 500.0, 1500.0, 2800.0, 3700.0, duration=1.6,
+                               source="validation dictionary 4.68 (F3 2800 Hz, above every F2)")
+
+
+def tier_times(duration: float) -> np.ndarray:
+    return np.arange(0.0, duration + 1e-9, TIER_STEP_S)
+
+
+def f2_movement_voice(name: str, sr: int) -> Tuple[np.ndarray, Dict]:
+    """Steady 120 Hz voice whose F2 moves linearly; truth is the F2 track itself."""
+    f2_start, rate = F2_MOVEMENT[name]
+    v = F2_MOVEMENT_VOICE
+    t = tier_times(v.duration)
+    f0_points = [(ti, 120.0 + 0.0 * ti) for ti in t]
+    f2_points = [(ti, f2_start + rate * ti) for ti in t]
+    sig = render(v, sr, f0_points=f0_points, f2_points=f2_points, zero_flutter=True)
+    truth = {
+        "f2_track": {"kind": "linear", "start_hz": f2_start, "rate_hz_per_s": rate},
+        "f0_hz": 120.0, "F1_hz": v.f1, "F3_hz": v.f3, "F4_hz": v.f4,
+        "pass_rule": "ordering: F2 velocity steady < 400 Hz/s < 800 Hz/s",
+        "sidecar": {"name": "f2_tier", "rows": [{"time_s": float(a), "f2_hz": float(b)} for a, b in f2_points]},
+    }
+    return sig, truth

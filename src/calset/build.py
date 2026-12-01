@@ -8,6 +8,7 @@ Layout under <out>/<set_id>/:
   native/<family>/<group>/sr<rate>/<stem>_32bitfloat.wav   float32, as generated
   native/<family>/<group>/sr<rate>/<stem>_16bit.wav        PCM 16-bit of the same signal
   native/<family>/<group>/sr<rate>/<stem>_pulses.csv       one row per pulse (pulse trains only)
+  native/<family>/<group>/sr<rate>/<stem>_<tier>.csv       exact tier points (contour voices)
   manifest.jsonl          one record per signal: id, group, role, params, files, sha256, truth
   manifest_header.json    set id, time, package and library versions, counts
 
@@ -31,6 +32,7 @@ from typing import Iterable, List, Optional
 
 import numpy as np
 import soundfile as sf
+from scipy.io import wavfile
 
 from calset import __version__
 from calset import catalogue as c
@@ -67,6 +69,20 @@ def location(spec: c.SignalSpec):
     return Path("native", *parts[:3]), "_".join(parts[3:]) or "signal"
 
 
+def write_wav(path: Path, sig, sr: int, bits: str) -> None:
+    """Write one audio file with no build-time content, so rebuilds are byte-identical.
+
+    Float files go through scipy's writer: libsndfile adds a PEAK chunk holding a timestamp
+    to float WAVs, which would make the file hash depend on when it was written. 16-bit files
+    use libsndfile's float-to-PCM conversion (the convention of the earlier sets), which adds
+    no PEAK chunk.
+    """
+    if bits == "32bitfloat":
+        wavfile.write(str(path), sr, np.asarray(sig, dtype=np.float32))
+    else:
+        sf.write(str(path), np.asarray(sig), sr, subtype="PCM_16")
+
+
 def write_sidecar(path: Path, rows: List[dict]) -> None:
     with path.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
@@ -87,9 +103,9 @@ def write_set(specs: Iterable[c.SignalSpec], out: Path, set_id: str) -> Path:
             folder, stem = location(spec)
             (root / folder).mkdir(parents=True, exist_ok=True)
             files = []
-            for bits, subtype in BIT_DEPTHS:
+            for bits, _subtype in BIT_DEPTHS:
                 rel = folder / f"{stem}_{bits}.wav"
-                sf.write(str(root / rel), np.asarray(sig), spec.sr, subtype=subtype)
+                write_wav(root / rel, sig, spec.sr, bits)
                 files.append({"file": rel.as_posix(), "bits": bits, "sha256": sha256_file(root / rel)})
                 n_files += 1
             entry = {
@@ -104,6 +120,11 @@ def write_set(specs: Iterable[c.SignalSpec], out: Path, set_id: str) -> Path:
                 "signal_sha256": hashlib.sha256(np.ascontiguousarray(sig).tobytes()).hexdigest(),
                 "truth": c.truth_for(spec, record),
             }
+            if isinstance(record, dict) and "sidecar" in record:
+                side = record["sidecar"]
+                rel_side = folder / f"{stem}_{side['name']}.csv"
+                write_sidecar(root / rel_side, side["rows"])
+                entry["sidecar"] = {"file": rel_side.as_posix(), "sha256": sha256_file(root / rel_side)}
             if isinstance(record, PulseTrain):
                 rel_side = folder / f"{stem}_pulses.csv"
                 write_sidecar(root / rel_side, t.pulse_sidecar(record))

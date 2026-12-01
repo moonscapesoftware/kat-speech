@@ -71,3 +71,19 @@ estimate is about 0.4 % higher because the centred convolution clips the first p
   Praat point-process jitter 0.04 %, period SD 0.03 % of the mean (measurement noise).
 - Formants at or above 90 % of Nyquist are flagged `in_band: false` in truth rather than
   removed: at 8 kHz, F4 for 11 of 15 vowels and F3 for the children's /i/.
+
+## Pitch family (calset.pitch) and F2 movement, added 2026-12-01
+
+- KlattGrid contour voices (steady 120, glide 100-160, vibrato 140/10/1.5 and 220/15/2) and the
+  three F2-movement voices are rendered with the same tier formulas as the frozen validation
+  dictionary 4.68 script (mare-pipeline/_custodian/pitch_f2_kat.py, sha256 3211a510..., hash
+  re-checked 2026-12-01). `_CUSTODIAN/verify_pitch_port.py` loads that script and compares its
+  renders with calset at 16 kHz: 7 of 7 identical, sample for sample.
+- Pulse glides (legacy t18) and steady pulse voices (legacy t19) are bit-identical to the frozen
+  generator at all five rates (tests/test_pitch_equivalence.py).
+
+## File writing
+
+Float WAVs are written with scipy's writer. libsndfile adds a PEAK chunk with a timestamp to
+float WAVs, so the float files of calset_2026-09-26_v1 have build-time-dependent file hashes
+(their audio content is unaffected). The new sets' files are byte-identical on every rebuild.

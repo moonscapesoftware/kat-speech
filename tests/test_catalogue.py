@@ -67,3 +67,19 @@ def test_formant_catalogue():
     assert all(s.role == "scored" and s.family == "form" for s in specs)
     ids = [s.id for s in c.all_specs()]
     assert len(ids) == len(set(ids))
+
+
+def test_pitch_and_movement_catalogue():
+    specs = list(c.pitch_specs()) + list(c.formant_movement_specs())
+    n = Counter((s.group, s.role) for s in specs)
+    r = len(c.RATES)
+    assert n[("pitch_contour", "scored")] == 4 * r
+    assert n[("pitch_pulse_glide", "report_only")] == 3 * r
+    assert n[("pitch_pulse_steady", "report_only")] == 4 * r
+    assert n[("formants_f2_movement", "ordering")] == 3 * r
+
+
+def test_dict_truth_drops_sidecar_rows():
+    s = next(x for x in c.pitch_specs() if x.group == "pitch_contour")
+    sig, rec = s.build()
+    assert "sidecar" in rec and "sidecar" not in c.truth_for(s, rec)

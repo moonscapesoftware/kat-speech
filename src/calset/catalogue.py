@@ -7,7 +7,9 @@ dict for families whose truth is fixed by their parameters (formants). Truth is 
 
 Roles:
   scored       has a published or derived tolerance (spec Part 2)
-  report_only  measured and reported, never pass or fail
+  ordering     pass rule is the order across levels, no numeric tolerance
+  report_only  measured and reported, never pass or fail (includes groups whose tolerance
+               derivation is still pending)
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ import numpy as np
 from calset import formants as fm
 from calset import perturbation as p
 from calset import perturbation_truth as t
+from calset import pitch as pt
 
 RATES = (8000, 16000, 22050, 44100, 48000)
 SEEDS = tuple(range(1, 11))  # 10 seeds per stochastic cell
@@ -134,9 +137,47 @@ def formant_specs() -> Iterator[SignalSpec]:
             )
 
 
+def formant_movement_specs() -> Iterator[SignalSpec]:
+    for sr in RATES:
+        for name in fm.F2_MOVEMENT:
+            yield SignalSpec(
+                f"form/f2_movement/sr{sr}/{name}", "formants_f2_movement", "ordering", sr,
+                dict(name=name, f2_start=fm.F2_MOVEMENT[name][0], f2_rate=fm.F2_MOVEMENT[name][1]),
+                lambda name=name, sr=sr: fm.f2_movement_voice(name, sr),
+            )
+
+
+# ------------------------------------------------------------------------------------- pitch
+def pitch_specs() -> Iterator[SignalSpec]:
+    """KlattGrid contour voices (scored), legacy pulse glides and steady pulse voices
+    (report-only until their tolerance derivations are written)."""
+    for sr in RATES:
+        for name, c in pt.CONTOURS.items():
+            yield SignalSpec(
+                f"pitch/contour/sr{sr}/{name}", "pitch_contour", "scored", sr,
+                dict(name=name, **c.describe()),
+                lambda name=name, sr=sr: pt.contour_voice(name, sr),
+            )
+        for a, b, d in pt.GLIDES:
+            yield SignalSpec(
+                f"pitch/pulse_glide/sr{sr}/f0_{int(a)}_to_{int(b)}", "pitch_pulse_glide", "report_only", sr,
+                dict(f0_start=a, f0_end=b, duration=d, slope_hz_per_s=(b - a) / d,
+                     tolerance="derivation pending (spec Part 2)"),
+                lambda a=a, b=b, d=d, sr=sr: pt.glide_signal(a, b, d, sr),
+            )
+        for d in pt.STEADY_DURATIONS:
+            yield SignalSpec(
+                f"pitch/pulse_steady/sr{sr}/d{d:.1f}s", "pitch_pulse_steady", "report_only", sr,
+                dict(f0=120.0, duration=d, tolerance="derivation pending (spec Part 2)"),
+                lambda d=d, sr=sr: p.jitter_signal(120.0, d, sr, 0.0, 1),
+            )
+
+
 def all_specs() -> Iterator[SignalSpec]:
     yield from perturbation_specs()
     yield from formant_specs()
+    yield from formant_movement_specs()
+    yield from pitch_specs()
 
 
 # ------------------------------------------------------------------------------------- truth
@@ -146,9 +187,14 @@ def truth_for(spec: SignalSpec, record) -> Dict:
     this is still the source truth and measured values are expected to differ (report-only).
     """
     if isinstance(record, dict):
-        return record
+        return {k: v for k, v in record.items() if k != "sidecar"}
     train = record
-    f0n = 120.0 if spec.group != "exact_period" else spec.params["f0_exact"]
+    if spec.group == "exact_period":
+        f0n = spec.params["f0_exact"]
+    elif spec.group in ("pitch_pulse_glide", "pitch_pulse_steady"):
+        f0n = spec.params.get("f0", spec.params.get("f0_start", 120.0))
+    else:
+        f0n = 120.0
     out = {
         **p.period_truth(train),
         "praat_jitter": t.praat_jitter(train),
@@ -161,4 +207,8 @@ def truth_for(spec: SignalSpec, record) -> Dict:
     }
     if spec.group == "exact_period":
         out["f0_exact_hz"] = spec.params["f0_exact"]
+    if spec.group == "pitch_pulse_glide":
+        out["slope_hz_per_s"] = spec.params["slope_hz_per_s"]
+    if spec.group == "pitch_pulse_steady":
+        out["duration_s"] = spec.params["duration"]
     return out
