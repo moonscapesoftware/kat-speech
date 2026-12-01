@@ -32,3 +32,27 @@ in the MoonScape Software project under `claude/calset_release/`.
   Candidate: keep Parselmouth-dependent generators in their own module and decide its
   licence separately. Audio licence planned as CC BY 4.0 or CC0.
 - Public name undecided; `calset` is a working name.
+
+## Perturbation truth (calset.perturbation_truth), checked 2026-12-01
+
+Each definition was derived from the tool's source code in the cross-tool bench audits
+(cross_tool_bench/fair_jitter and fair_shimmer; validation dictionary 4.12-4.15). The port
+was checked against the audits' recorded results by `_CUSTODIAN/verify_truth_port.py`
+(nothing re-measured):
+
+| Definition | Checked against | Result |
+| --- | --- | --- |
+| Praat shimmer | bench `praat_truth`, 80 files | identical (max difference 9e-17) |
+| eGeMAPS shimmer dB and jitter source rules | audit `T_src`, 120 files | identical (max difference 1e-16) |
+| DisVoice shimmer | DisVoice's exact loop on each WAV (`S1`), 60 files | ratio median 1.0000, range 0.998-1.002 |
+| DisVoice shimmer | DisVoice's reported output, 60 files | ratio median 1.008, range 0.980-1.011 (RAPT voicing) |
+| DisVoice jitter | audit `T_fixed9` (RAPT voicing), 60 files | ratio median 1.001, range 0.960-1.093 |
+| DisVoice jitter | DisVoice's reported output, 60 files | per-cell medians 0.965-1.023; single files 0.85-1.41 |
+
+DisVoice jitter differs from the audit's figure only in which frames count as voiced: the
+audit used RAPT's own voicing, this model counts frames between the first and last pulse.
+Per-file spread is wide because DisVoice's jitter is a frame-level measure; the datacard
+should report it as such.
+
+`dc_fraction` is computed from the shaped pulses exactly as rendered; the audit's simpler
+estimate is about 0.4 % higher because the centred convolution clips the first pulse's shape.
