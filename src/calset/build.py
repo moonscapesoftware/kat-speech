@@ -7,7 +7,7 @@ never be silently overwritten.
 Layout under <out>/<set_id>/:
   native/<family>/<group>/sr<rate>/<stem>_32bitfloat.wav   float32, as generated
   native/<family>/<group>/sr<rate>/<stem>_16bit.wav        PCM 16-bit of the same signal
-  native/<family>/<group>/sr<rate>/<stem>_pulses.csv       one row per pulse (perturbation)
+  native/<family>/<group>/sr<rate>/<stem>_pulses.csv       one row per pulse (pulse trains only)
   manifest.jsonl          one record per signal: id, group, role, params, files, sha256, truth
   manifest_header.json    set id, time, package and library versions, counts
 
@@ -34,6 +34,7 @@ import soundfile as sf
 
 from calset import __version__
 from calset import catalogue as c
+from calset.perturbation import PulseTrain
 from calset import perturbation_truth as t
 
 BIT_DEPTHS = (("32bitfloat", "FLOAT"), ("16bit", "PCM_16"))
@@ -82,7 +83,7 @@ def write_set(specs: Iterable[c.SignalSpec], out: Path, set_id: str) -> Path:
     n_files = n_signals = 0
     with (root / "manifest.jsonl").open("w", encoding="utf-8") as man:
         for spec in specs:
-            sig, train = spec.build()
+            sig, record = spec.build()
             folder, stem = location(spec)
             (root / folder).mkdir(parents=True, exist_ok=True)
             files = []
@@ -91,20 +92,23 @@ def write_set(specs: Iterable[c.SignalSpec], out: Path, set_id: str) -> Path:
                 sf.write(str(root / rel), np.asarray(sig), spec.sr, subtype=subtype)
                 files.append({"file": rel.as_posix(), "bits": bits, "sha256": sha256_file(root / rel)})
                 n_files += 1
-            rel_side = folder / f"{stem}_pulses.csv"
-            write_sidecar(root / rel_side, t.pulse_sidecar(train))
-            record = {
+            entry = {
                 "id": spec.id,
+                "family": spec.family,
                 "group": spec.group,
                 "role": spec.role,
                 "sr": spec.sr,
                 "params": spec.params,
                 "files": files,
-                "pulses": {"file": rel_side.as_posix(), "sha256": sha256_file(root / rel_side)},
+                "signal_dtype": str(np.asarray(sig).dtype),
                 "signal_sha256": hashlib.sha256(np.ascontiguousarray(sig).tobytes()).hexdigest(),
-                "truth": c.truth_for(spec, train),
+                "truth": c.truth_for(spec, record),
             }
-            man.write(json.dumps(jsonable(record)) + "\n")
+            if isinstance(record, PulseTrain):
+                rel_side = folder / f"{stem}_pulses.csv"
+                write_sidecar(root / rel_side, t.pulse_sidecar(record))
+                entry["pulses"] = {"file": rel_side.as_posix(), "sha256": sha256_file(root / rel_side)}
+            man.write(json.dumps(jsonable(entry)) + "\n")
             n_signals += 1
     header = {
         "set_id": set_id,
@@ -125,7 +129,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--set-id", required=True)
     ap.add_argument("--group", action="append", help="only these groups (repeatable)")
     args = ap.parse_args(argv)
-    specs = c.perturbation_specs()
+    specs = c.all_specs()
     if args.group:
         specs = (s for s in specs if s.group in set(args.group))
     root = write_set(specs, args.out, args.set_id)

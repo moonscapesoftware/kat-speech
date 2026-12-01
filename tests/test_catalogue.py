@@ -57,3 +57,13 @@ def test_leakage_signals_have_zero_true_shimmer():
     for s in [s for s in SPECS if s.group.startswith("leakage")][::5]:
         _, tr = s.build()
         assert t.praat_shimmer(tr) == 0.0 and np.all(tr.amplitudes == 1.0)
+
+
+def test_formant_catalogue():
+    specs = list(c.formant_specs())
+    n = Counter(s.group for s in specs)
+    assert n["formants_legacy"] == 3 * len(c.RATES)
+    assert n["formants_hillenbrand"] == 12 * len(c.RATES)
+    assert all(s.role == "scored" and s.family == "form" for s in specs)
+    ids = [s.id for s in c.all_specs()]
+    assert len(ids) == len(set(ids))

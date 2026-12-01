@@ -56,3 +56,18 @@ should report it as such.
 
 `dc_fraction` is computed from the shaped pulses exactly as rendered; the audit's simpler
 estimate is about 0.4 % higher because the centred convolution clips the first pulse's shape.
+
+## Formants (calset.formants), added 2026-12-01
+
+- Legacy KlattGrid vowels (schwa-, open-, close-like) render bit-identically to the frozen
+  generator at all five rates (tests/test_formants_equivalence.py).
+- Hillenbrand vowels: group means of steady-state F0 and F1-F4 for /i/, /a/, /u/, /^/ (heed,
+  hod, who'd, hud), men / women / children (boys and girls pooled), zeros excluded, rounded to
+  1 Hz. Computed 2026-12-01 from vowdata.dat in github.com/santiagobarreda/hillenbrand_et_al_1995
+  (commit 6dd44de, MIT licence, hosted with J. Hillenbrand's permission). Cite: Hillenbrand,
+  Getty, Clark & Wheeler (1995), JASA 97(5), 3099-3111. Only these averages are used; no audio.
+- Flutter: the render's flutter switch is on, but "Create KlattGrid from vowel" leaves the
+  flutter tier empty, so no flutter is applied. Checked on the 120 Hz schwa render at 16 kHz:
+  Praat point-process jitter 0.04 %, period SD 0.03 % of the mean (measurement noise).
+- Formants at or above 90 % of Nyquist are flagged `in_band: false` in truth rather than
+  removed: at 8 kHz, F4 for 11 of 15 vowels and F3 for the children's /i/.

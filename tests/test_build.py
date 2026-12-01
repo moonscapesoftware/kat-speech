@@ -18,8 +18,9 @@ def _sample_specs():
         "pert/shimmer_vocal_tract/sr44100/s0.005/s03",
         "pert/exact_period/sr8000/p67",
         "pert/leakage_pulses/sr22050/rounding",
+        "form/hillenbrand/sr16000/children-iy",
     }
-    specs = [s for s in c.perturbation_specs() if s.id in want]
+    specs = [s for s in c.all_specs() if s.id in want]
     assert len(specs) == len(want)
     return specs
 
@@ -27,7 +28,7 @@ def _sample_specs():
 def test_build_writes_what_the_manifest_records(tmp_path):
     root = b.write_set(_sample_specs(), tmp_path, "t1")
     recs = [json.loads(line) for line in (root / "manifest.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert len(recs) == 4
+    assert len(recs) == 5
     for r in recs:
         for f in r["files"]:
             p = root / f["file"]
@@ -35,11 +36,14 @@ def test_build_writes_what_the_manifest_records(tmp_path):
             info = sf.info(str(p))
             assert info.samplerate == r["sr"] and info.channels == 1
             assert info.subtype == ("FLOAT" if f["bits"] == "32bitfloat" else "PCM_16")
-        rows = list(csv.DictReader((root / r["pulses"]["file"]).open(encoding="utf-8")))
-        assert len(rows) == r["truth"]["n_pulses"]
-        x, _ = sf.read(str(root / r["files"][0]["file"]), dtype="float32")
         spec = next(s for s in _sample_specs() if s.id == r["id"])
-        assert np.array_equal(x, spec.build()[0])  # float file holds the generated signal exactly
+        x, _ = sf.read(str(root / r["files"][0]["file"]), dtype="float32")
+        assert np.array_equal(x, np.asarray(spec.build()[0], dtype=np.float32))  # float file = signal
+        if r["family"] == "pert":
+            rows = list(csv.DictReader((root / r["pulses"]["file"]).open(encoding="utf-8")))
+            assert len(rows) == r["truth"]["n_pulses"]
+        else:
+            assert "pulses" not in r and r["truth"]["F1_hz"] > 0
 
 
 def test_rebuild_is_identical(tmp_path):

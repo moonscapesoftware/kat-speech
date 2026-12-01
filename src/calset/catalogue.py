@@ -1,8 +1,9 @@
 """What the release ships: one SignalSpec per audio file, with its group and role.
 
 This module only describes signals; building them is a call to `spec.build()`, which returns
-the float32 signal and the pulses (or other construction record) behind it. Truth is
-attached by `truth_for`. Writing files is the build script's job, not this module's.
+the signal and its construction record: a PulseTrain for pulse-train families, or a truth
+dict for families whose truth is fixed by their parameters (formants). Truth is attached by
+`truth_for`. Writing files is the build script's job, not this module's.
 
 Roles:
   scored       has a published or derived tolerance (spec Part 2)
@@ -16,6 +17,7 @@ from typing import Callable, Dict, Iterator, Tuple
 
 import numpy as np
 
+from calset import formants as fm
 from calset import perturbation as p
 from calset import perturbation_truth as t
 
@@ -34,8 +36,12 @@ class SignalSpec:
     params: Dict = field(default_factory=dict)
     builder: Callable[[], Tuple[np.ndarray, p.PulseTrain]] = field(default=None, compare=False, repr=False)
 
-    def build(self) -> Tuple[np.ndarray, p.PulseTrain]:
+    def build(self) -> Tuple[np.ndarray, object]:
         return self.builder()
+
+    @property
+    def family(self) -> str:
+        return self.id.split("/")[0]
 
 
 def _lv(x: float) -> str:
@@ -109,13 +115,39 @@ def _leakage_specs(sr: int) -> Iterator[SignalSpec]:
             )
 
 
-# ------------------------------------------------------------------------------------- truth
-def truth_for(spec: SignalSpec, train: p.PulseTrain) -> Dict:
-    """Truth for a perturbation signal under every definition, from the pulses that built it.
+# ---------------------------------------------------------------------------------- formants
+def formant_specs() -> Iterator[SignalSpec]:
+    """KlattGrid steady vowels: MARE's three legacy targets and the twelve Hillenbrand group
+    means, at every rate. Formants above 90 % of Nyquist are flagged in truth, not dropped."""
+    for sr in RATES:
+        for name, v in fm.LEGACY_VOWELS.items():
+            yield SignalSpec(
+                f"form/legacy/sr{sr}/{name}", "formants_legacy", "scored", sr,
+                dict(vowel=name, f0=v.f0, formants=[v.f1, v.f2, v.f3, v.f4]),
+                lambda v=v, sr=sr: (fm.render(v, sr), fm.truth(v, sr)),
+            )
+        for (group, vowel), v in fm.HILLENBRAND_VOWELS.items():
+            yield SignalSpec(
+                f"form/hillenbrand/sr{sr}/{group}-{vowel}", "formants_hillenbrand", "scored", sr,
+                dict(voice=group, vowel=vowel, f0=v.f0, formants=[v.f1, v.f2, v.f3, v.f4]),
+                lambda v=v, sr=sr: (fm.render(v, sr), fm.truth(v, sr)),
+            )
 
-    For vocal-tract and leakage groups this is still the source truth; measured values are
-    expected to differ (report-only).
+
+def all_specs() -> Iterator[SignalSpec]:
+    yield from perturbation_specs()
+    yield from formant_specs()
+
+
+# ------------------------------------------------------------------------------------- truth
+def truth_for(spec: SignalSpec, record) -> Dict:
+    """Truth for any signal. Formant records already are their truth. For pulse trains: truth
+    under every definition from the pulses that built it; for vocal-tract and leakage groups
+    this is still the source truth and measured values are expected to differ (report-only).
     """
+    if isinstance(record, dict):
+        return record
+    train = record
     f0n = 120.0 if spec.group != "exact_period" else spec.params["f0_exact"]
     out = {
         **p.period_truth(train),
