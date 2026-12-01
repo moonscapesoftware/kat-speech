@@ -90,6 +90,28 @@ def shimmered_pulses(f0: float, duration: float, sr: int, shimmer_pct: float, se
     )
 
 
+def exact_period_pulses(sr: int, period_samples: int, duration: float) -> PulseTrain:
+    """Unit pulses exactly `period_samples` apart: perfectly periodic, F0 = sr / period_samples.
+
+    No sample rounding, so jitter is exactly zero and F0 is known exactly. These qualify for
+    Boersma's (1993) bound for perfectly periodic signals; the 1/f0-grid trains do not.
+    """
+    n = int(duration * sr)
+    indices = np.arange(0, n, period_samples, dtype=np.int64)
+    return PulseTrain(sr=sr, n_samples=n, indices=indices, amplitudes=np.ones(len(indices)))
+
+
+def nearest_exact_period(sr: int, f0: float) -> int:
+    """Whole-sample period closest to 1 / f0 at this rate."""
+    return int(round(sr / f0))
+
+
+def constant_amplitude(train: PulseTrain) -> PulseTrain:
+    """Same pulse positions with every amplitude 1 (true shimmer exactly 0)."""
+    return PulseTrain(sr=train.sr, n_samples=train.n_samples, indices=train.indices,
+                      amplitudes=np.ones(len(train.indices)))
+
+
 # --------------------------------------------------------------------------------- rendering
 def resonate(sig: np.ndarray, f_hz: float, bw_hz: float, sr: int) -> np.ndarray:
     """Two-pole resonator with unity-ish gain numerator (1 - r)."""
