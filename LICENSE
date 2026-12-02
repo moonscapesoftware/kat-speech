@@ -1,0 +1,36 @@
+MIT License
+
+Copyright (c) 2026 Christopher Kleingertner (Moonscape Software)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Scope (what this file covers and what it does not)
+
+- Code: everything in this repository is MIT (above) EXCEPT src/calset/klattgrid.py,
+  which is GPL-3.0-or-later (full text: LICENSES/GPL-3.0-or-later.txt). It is the only
+  module that calls Praat, through Parselmouth (GPL-3.0-or-later). The MIT modules import
+  it only when a KlattGrid signal is rendered and run without it otherwise.
+- Dependencies are declared, not bundled: users install their own copies of NumPy, SciPy,
+  soundfile, librosa, Parselmouth and ffmpeg under those projects' own licences.
+- Audio and metadata produced by the generators (the calibration set): CC BY 4.0
+  (LICENSES/CC-BY-4.0.txt). Credit: "calset calibration set, Moonscape Software".
+- Human-tier folders carry their own terms and a LICENCE.txt inside each folder:
+  PTDB-TUG subset ODbL 1.0; VCTK clip CC BY 4.0 (University of Edinburgh, CSTR);
+  Hillenbrand et al. (1995) is not redistributed (fetch script only).

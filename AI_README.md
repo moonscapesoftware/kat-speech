@@ -13,3 +13,8 @@
    differs, truth under that definition is built from the tool's source code.
 6. Audio never enters git. Do not add new dependencies without the custodian's approval.
 7. Custodian working files live in `_CUSTODIAN/` (gitignored).
+8. Licence boundary: only `src/calset/klattgrid.py` (GPL-3.0-or-later) may import Parselmouth or
+   call Praat. Every other module is MIT and must import klattgrid lazily, inside the function
+   that renders, so it runs with Parselmouth absent. tests/test_licensing.py enforces this.
+9. Human recordings are references, never truth. They are never committed; only checksum lists
+   are. Each human folder carries its own licence file; Hillenbrand audio is never redistributed.

@@ -14,7 +14,8 @@ frozen copy stays only as the reference for those tests.
 src/calset/_legacy/             frozen verbatim generators + catalogue (do not edit)
 src/calset/perturbation.py      pulse-train voices: jitter, shimmer, exact periods
 src/calset/perturbation_truth.py  truth under Praat, eGeMAPS and DisVoice definitions; pulse sidecars
-src/calset/formants.py          KlattGrid vowels, contour rendering (the only Parselmouth module)
+src/calset/formants.py          KlattGrid vowel targets, truth and tolerances (MIT)
+src/calset/klattgrid.py         Praat KlattGrid rendering, the only Parselmouth module (GPL-3.0-or-later)
 src/calset/pitch.py             F0 contours, pulse glides
 src/calset/timing.py, spectrum.py, energy.py, coupling.py, room.py, periodicity.py,
   formant_steps.py              legacy suite signals, moved verbatim, by property
@@ -44,3 +45,9 @@ The equivalence test needs the reference manifest; set `CALSET_V1_MANIFEST` if i
 at the default path.
 
 Audio is never committed. Datasets are published separately (Zenodo / Hugging Face).
+
+## Licence
+
+Code: MIT, except `src/calset/klattgrid.py` (GPL-3.0-or-later, because it drives Praat through
+Parselmouth). Generated audio and metadata: CC BY 4.0. Human-tier folders keep their own terms
+(PTDB-TUG subset ODbL 1.0; VCTK clip CC BY 4.0; Hillenbrand not redistributed). Details: `LICENSE`.

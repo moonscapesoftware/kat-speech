@@ -23,4 +23,5 @@ def test_legacy_vowels_identical(sr, name):
 
 
 def test_render_settings_match_legacy():
-    assert f.RENDER == g.KLATT_SPECIAL
+    from calset import klattgrid
+    assert klattgrid.RENDER == g.KLATT_SPECIAL

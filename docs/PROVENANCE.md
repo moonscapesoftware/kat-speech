@@ -28,9 +28,12 @@ in the MoonScape Software project under `claude/calset_release/`.
 
 ## Open items
 
-- Code licence not chosen. Parselmouth is GPL-licensed; the KlattGrid generator imports it.
-  Candidate: keep Parselmouth-dependent generators in their own module and decide its
-  licence separately. Audio licence planned as CC BY 4.0 or CC0.
+- Licence decided 2026-12-01 (Chris): generated audio and metadata CC BY 4.0; code MIT, except
+  src/calset/klattgrid.py, GPL-3.0-or-later. Praat rendering was moved verbatim out of
+  formants.py into klattgrid.py so the GPL boundary is one file; tests/test_licensing.py checks
+  that it is the only module importing Parselmouth and that the non-Praat groups build with
+  Parselmouth blocked. GPL text in LICENSES/ is the copy shipped with praat-parselmouth 0.4.7
+  (gnu.org was unreachable from the build machine); CC BY 4.0 legal code from creativecommons.org.
 - Public name undecided; `calset` is a working name.
 
 ## Perturbation truth (calset.perturbation_truth), checked 2026-12-01
