@@ -15,8 +15,9 @@ dictionary 4.52 found a neural VAD calling most synthetic gaps speech but 0 % of
 appended to real speech.
 
 Source: CSTR VCTK Corpus 0.92 (Yamagishi, Veaux & MacDonald, University of Edinburgh),
-CC BY 4.0. The input is the clip MARE's suite used (PACC-T "clean" copy of p226_016_mic1);
-its SHA-256 is pinned below. Changes: silence appended; nothing else.
+CC BY 4.0. Input: wav48_silence_trimmed/p226/p226_016_mic1.flac from VCTK-Corpus-0.92.zip,
+SHA-256 pinned below (the clip MARE's suite used; verified byte-identical to the corpus file on
+2026-12-01). Changes: silence appended; nothing else.
 
   python -m calset.human.vctk <p226_016_mic1.flac> <dest>
 """
@@ -36,6 +37,8 @@ from calset.build import write_wav
 
 SOURCE = {
     "utterance": "p226_016", "microphone": "mic1", "corpus": "CSTR VCTK Corpus 0.92",
+    "member": "wav48_silence_trimmed/p226/p226_016_mic1.flac",
+    "text": "The Norsemen considered the rainbow as a bridge over which the gods passed from earth to their home in the sky.",
     "sha256": "4b3124fbf362cff6f20e557cf18d20f2975f8f76d42a2942612ce67921b408da",
     "sr": 48000, "frames": 394112,
 }
