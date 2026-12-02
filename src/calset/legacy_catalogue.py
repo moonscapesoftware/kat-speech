@@ -6,8 +6,8 @@ so tests/test_legacy_moves.py can match every entry to its legacy signal. Droppe
 (spec Part 1): MDCT spikes (t15), the periodic 100 Hz signal (t08), pure statistics (t09),
 synthetic speech-pause patterns and cascade-resonator formant vowels.
 
-Truth text is the legacy text, unchanged, in this move; rewording MARE-specific descriptions
-into tool-neutral ones is a later truth change.
+Truth is the legacy truth except where TRUTH_CHANGES says otherwise (tool-neutral wording and
+realised values, 2026-12-01); the signals themselves are unchanged.
 
 A row whose signal cannot be built at a rate (a band edge at or above Nyquist) raises
 ValueError when built; the build records it as not constructible (an expected limit).
@@ -33,16 +33,48 @@ def _cpps_noise(sr, i):
     return pe.cpps_noisy_series(clean)[i]
 
 
-# (family, group, role, label, fn(sr) -> signal or (signal, vad_end_s), truth, min_sr)
+def _cpps_noise_truth(sr, i, lvl):
+    """Realised SNR of the noisy CPPS vowel; Boersma (1993): measured HNR within a few dB (3 dB,
+    register HNR_synthetic_known_SNR) of the underlying SNR for 0-40 dB."""
+    clean = pe.synth_clean_vowel_cpps(120.0, 2.0, sr, formants=CPPS_FORMANTS, seed=1)
+    snr = pe.noise_series_snr_db(clean)[i]
+    return {"noise_sd": lvl, "snr_db_realised": snr, "hnr_truth_db": snr,
+            "hnr_tolerance_db": 3.0 if 0.0 <= snr <= 40.0 else None,
+            "hnr_scored": bool(0.0 <= snr <= 40.0),
+            "note": "clean vowel is on a 1/f0 sample grid (small rounding jitter), so its own HNR is finite"}
+
+
+TONE_TRUTH = {"expected": "spectral entropy at its minimum for the estimator", "ordering": "tone < white noise"}
+NULL_TRUTH = {"expected": "no voicing: pitch, jitter, shimmer, HNR and formants have no valid value",
+              "pass_rule": "any numeric value for those measures fails (spec Part 2, decided 2026-12-01)"}
+
+# Truth keys that deliberately differ from the legacy truth (signals are unchanged), with the reason.
+TRUTH_CHANGES = {
+    "tone_1000hz_32ms": "MARE residual-entropy target replaced by tool-neutral wording and ordering",
+    "tone_2000hz_32ms": "as tone_1000hz_32ms",
+    "white_32ms": "as tone_1000hz_32ms",
+    "white_1s": "retired MARE phase-coherence target replaced by the null rule",
+    "two_band_alias0.1": "realised share added: the alias band is empty below 24 kHz",
+    "two_band_alias0.3": "as two_band_alias0.1",
+    "two_band_alias0.6": "as two_band_alias0.1",
+    "two_band_alias_gate": "MARE gate wording replaced by the band's presence rule; realised share added",
+    "teo_smooth_500hz": "exact Teager identity value replaces MARE wording",
+    "cpps_noise_0.05": "realised SNR and HNR truth added",
+    "cpps_noise_0.15": "as cpps_noise_0.05",
+    "cpps_noise_0.3": "as cpps_noise_0.05",
+}
+
+# (family, group, role, label, fn(sr) -> signal or (signal, vad_end_s), truth or truth(sr), min_sr)
 SUITE_ROWS = [
     ("spec", "spectral_entropy", "report_only", "tone_1000hz_32ms",
-     lambda sr: spc.tone_32ms(1000.0, sr), {"expected_entropy": 0.0}, 0),
+     lambda sr: spc.tone_32ms(1000.0, sr), TONE_TRUTH, 0),
     ("spec", "spectral_entropy", "report_only", "tone_2000hz_32ms",
-     lambda sr: spc.tone_32ms(2000.0, sr), {"expected_entropy": 0.0}, 4001),
+     lambda sr: spc.tone_32ms(2000.0, sr), TONE_TRUTH, 4001),
     ("spec", "spectral_entropy", "report_only", "white_32ms",
-     lambda sr: spc.white_32ms(sr), {"expected": "near log2(n_bins)"}, 0),
+     lambda sr: spc.white_32ms(sr), {"expected": "spectral entropy near its maximum for the estimator",
+                                     "ordering": "tone < white noise"}, 0),
     ("null", "white_noise", "null", "white_1s",
-     spc.white_1s, {"expected_coherence": 2 / np.pi}, 0),
+     spc.white_1s, NULL_TRUTH, 0),
     ("coup", "phase_coupling", "ordering", "qpc_coupled",
      lambda sr: cp.synth_qpc_signal(500.0, 1200.0, sr, 2.0, True, 1),
      {"f_a": 500.0, "f_b": 1200.0, "coupled": True}, 3401),
@@ -59,11 +91,14 @@ SUITE_ROWS = [
     ("spec", "hf_power_share", "report_only", "two_band_sr_sweep_hf0.5",
      lambda sr: spc.synth_two_band(0.5, sr, seed=2), {"hf_power_frac": 0.5}, 0),
     *[("spec", "alias_share", "report_only", f"two_band_alias{a}",
-       (lambda sr, a=a: spc.synth_two_band_alias(a, sr, seed=1)), {"alias_power_frac": a}, 32000)
+       (lambda sr, a=a: spc.synth_two_band_alias(a, sr, seed=1)),
+       (lambda sr, a=a: {"alias_power_frac": a, "alias_share_realised": spc.alias_share_realised(a, sr)}),
+       32000)
       for a in (0.1, 0.3, 0.6)],
     ("spec", "alias_share", "report_only", "two_band_alias_gate",
      lambda sr: spc.synth_two_band_alias(0.3, sr, seed=2),
-     {"expected": "NaN when sr < 32000 (by-design gate)"}, 0),
+     (lambda sr: {"alias_power_frac": 0.3, "alias_share_realised": spc.alias_share_realised(0.3, sr),
+                  "expected": "alias band (12-16 kHz) present only when the rate is 32 kHz or more"}), 0),
     *[("coup", "gne_coupling", "ordering", f"gne_coupled_{m}hz",
        (lambda sr, m=m: cp.synth_gne_coupled(2.0, sr, mod_freq=m, seed=1)),
        {"coupled": True, "mod_hz": m}, 0) for m in (3.0, 5.0, 8.0)],
@@ -86,7 +121,11 @@ SUITE_ROWS = [
        (lambda sr, a=a: tm.synth_breath_pattern_ihr([0.5] * 3, [0.5] * 2, sr, breath_amplitude=a, seed=2)),
        {"breath_amplitude": a}, 0) for a in (0.01, 0.02, 0.03, 0.05)],
     ("energy", "teager", "scored", "teo_smooth_500hz",
-     lambda sr: en.synth_smooth_tone_teo(500.0, 1.0, sr), {"expected": "near-floor both bands"}, 0),
+     lambda sr: en.synth_smooth_tone_teo(500.0, 1.0, sr),
+     (lambda sr: {"teager_identity": "x[n]^2 - x[n-1] x[n+1] = A^2 sin^2(2 pi f / sr) at every sample",
+                  "amplitude": 0.7, "freq_hz": 500.0,
+                  "teager_value": float(0.49 * np.sin(2 * np.pi * 500.0 / sr) ** 2),
+                  "expected_bands": "no energy in either noise band"}), 0),
     ("energy", "teager_bands", "ordering", "teo_noise_low_band",
      lambda sr: en.synth_turbulent_noise_teo(500, 2500, 1.0, sr, seed=1), {"band_hz": [500, 2500]}, 5001),
     ("energy", "teager_bands", "ordering", "teo_noise_high_band",
@@ -109,7 +148,7 @@ SUITE_ROWS = [
      lambda sr: pe.synth_clean_vowel_cpps(120.0, 2.0, sr, formants=CPPS_FORMANTS, seed=1),
      {"expected": "highest CPPS"}, 0),
     *[("period", "cpps_series", "ordering", f"cpps_noise_{lvl}",
-       (lambda sr, i=i: _cpps_noise(sr, i)), {"noise_sd": lvl}, 0)
+       (lambda sr, i=i: _cpps_noise(sr, i)), (lambda sr, i=i, lvl=lvl: _cpps_noise_truth(sr, i, lvl)), 0)
       for i, lvl in enumerate((0.05, 0.15, 0.3))],
     ("period", "cpps_series", "ordering", "cpps_pure_noise",
      pe.cpps_pure_noise, {"expected": "lowest CPPS"}, 0),

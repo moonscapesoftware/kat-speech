@@ -179,10 +179,16 @@ def pitch_specs() -> Iterator[SignalSpec]:
 # ------------------------------------------------------------------------- moved legacy suite
 def _suite_build(fn, truth, sr, min_sr):
     out = fn(sr)
-    rec = dict(truth, nyquist_limited=sr < min_sr)
+    rec = dict(truth(sr) if callable(truth) else truth, nyquist_limited=sr < min_sr)
     if isinstance(out, tuple):  # decay tails return (signal, end of the voiced part in s)
         out, rec["vad_end_s"] = out
     return out, rec
+
+
+def _noise_build(kind, cutoff, sr):
+    sig, truth = spc.make_bandlimited_noise(cutoff, 1.0, sr, kind=kind)
+    truth["power_centroid_hz"] = spc.power_centroid_hz(sig, sr)
+    return sig, truth
 
 
 def legacy_suite_specs() -> Iterator[SignalSpec]:
@@ -198,7 +204,7 @@ def legacy_suite_specs() -> Iterator[SignalSpec]:
             yield SignalSpec(
                 f"spec/band_noise/sr{sr}/{stem}", "band_noise", "report_only", sr,
                 dict(kind=kind, cutoff_hz=cutoff, carrier_hz=100.0, carrier_frac=0.25),
-                lambda kind=kind, cutoff=cutoff, sr=sr: spc.make_bandlimited_noise(cutoff, 1.0, sr, kind=kind),
+                lambda kind=kind, cutoff=cutoff, sr=sr: _noise_build(kind, cutoff, sr),
             )
         for f0 in lc.LEGACY_VOWEL_F0S:
             yield SignalSpec(

@@ -101,3 +101,19 @@ descriptions are reworded in a later truth change.
 
 Dropped by decision (spec Part 1): MDCT block spikes, the periodic 100 Hz signal, the pure
 statistics samples, synthetic speech-pause patterns and cascade-resonator formant vowels.
+
+## Truth fixes for the moved groups, 2026-12-01 (signals unchanged)
+
+Listed per signal in `legacy_catalogue.TRUTH_CHANGES` and checked on the written signals in
+tests/test_legacy_moves.py:
+- Alias signals: realised alias share added. The 12-16 kHz band is empty below 24 kHz, so at
+  8, 16 and 22.05 kHz the share is 0, not the nominal 0.1 / 0.3 / 0.6 the legacy truth gave
+  (checked by periodogram on every rate).
+- Teager tone: exact identity value 0.49 sin^2(2 pi 500 / sr), checked sample by sample.
+- CPPS noise series: realised SNR from the series' own noise draws (rebuild proven equal to the
+  written files); HNR truth = SNR, scored at +/-3 dB only where 0-40 dB (register
+  HNR_synthetic_known_SNR). At 16 kHz: 11.9 / 2.4 / -3.7 dB, so the noisiest level is report-only.
+- Band noise: exact power-weighted centroid of the whole signal (white 4 kHz about 1.0 kHz,
+  pink about 0.28 kHz at 16 kHz; the 100 Hz carrier pulls both down).
+- MARE-specific wording replaced: white noise is the null (any voice-measure value fails);
+  short tones and white noise are scored by ordering (tone < white).

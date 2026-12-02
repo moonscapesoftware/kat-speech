@@ -58,3 +58,20 @@ def cpps_noisy_series(
 # moved verbatim from calset._legacy.generators L811 (function body unchanged)
 def cpps_pure_noise(sr: int, seed: int = 3) -> np.ndarray:  # Test 27, L1712-1713
     return (np.random.default_rng(seed).normal(0, 1, int(2.0 * sr)) * 0.5).astype(np.float32)
+
+
+# ------------------------------------------------------------------- truth (new, not legacy code)
+def noise_series_snr_db(clean: np.ndarray, levels=(0.05, 0.15, 0.3), seed: int = 2) -> List[float]:
+    """Realised SNR of each cpps_noisy_series level: clean power over added-noise power.
+
+    Rebuilds the same noise draws (one generator shared across levels, in order). The final
+    peak normalisation scales signal and noise together, so it does not change the ratio.
+    """
+    rng = np.random.default_rng(seed)
+    c = np.asarray(clean, dtype=np.float64)
+    p_clean = float(np.mean(c**2))
+    out = []
+    for lvl in levels:
+        noise = rng.normal(0, lvl, len(clean))
+        out.append(10 * np.log10(p_clean / float(np.mean(noise**2))))
+    return out

@@ -117,3 +117,25 @@ def white_32ms(sr: int, seed: int = 99) -> np.ndarray:  # Test 7, L622-623
 # moved verbatim from calset._legacy.generators L765 (function body unchanged)
 def white_1s(sr: int, seed: int = 77) -> np.ndarray:  # Test 8, L643-644
     return np.random.default_rng(seed).normal(0, 1, sr).astype(np.float32)
+
+
+# ------------------------------------------------------------------- truth (new, not legacy code)
+def power_centroid_hz(sig: np.ndarray, sr: int) -> float:
+    """Power-weighted mean frequency of the whole signal (one periodogram over the full length).
+
+    The exact spectral centroid of what was written; frame-based estimators scatter around it.
+    """
+    x = np.asarray(sig, dtype=np.float64)
+    p = np.abs(np.fft.rfft(x)) ** 2
+    f = np.fft.rfftfreq(len(x), 1 / sr)
+    return float((f * p).sum() / p.sum())
+
+
+def alias_share_realised(alias_frac: float, sr: int, alias_lo_hz: float = 12000.0) -> float:
+    """Share of power in the 12-16 kHz alias band as actually written.
+
+    Each band is scaled to unit RMS over the bins that exist, so the share is alias_frac
+    whenever any of the band lies below Nyquist, and 0 when none does (below 24 kHz here, i.e.
+    at 8, 16 and 22.05 kHz the band is empty).
+    """
+    return float(alias_frac) if sr / 2 > alias_lo_hz else 0.0
