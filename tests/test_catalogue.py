@@ -74,8 +74,8 @@ def test_pitch_and_movement_catalogue():
     n = Counter((s.group, s.role) for s in specs)
     r = len(c.RATES)
     assert n[("pitch_contour", "scored")] == 4 * r
-    assert n[("pitch_pulse_glide", "report_only")] == 3 * r
-    assert n[("pitch_pulse_steady", "report_only")] == 4 * r
+    assert n[("pitch_pulse_glide", "scored")] == 3 * r  # derived tolerances since 2026-12-01
+    assert n[("pitch_pulse_steady", "scored")] == 4 * r
     assert n[("formants_f2_movement", "ordering")] == 3 * r
 
 

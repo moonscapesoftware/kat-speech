@@ -1,0 +1,125 @@
+# Release tolerance register v1 (2026-12-01).
+# Cites MARE tolerance register v2 (frozen 2026-09-30) by id for literature values and adds the
+# derived values written for the release (calset.tolerances). Register v2 is not modified.
+# basis: literature | literature_interpreted | derivation | ordering | null_rule | report_only
+# Every group with role "scored", "ordering" or "null" in the catalogue has an entry here.
+
+[groups.jitter_pulses]
+basis = "literature"
+value = "10% relative, jitter below 5%"
+source = "Titze (1995) Rec. D1, A2; register v2 jitter_local_synthetic (read in source)"
+truth = "per definition: Praat (cycle), eGeMAPS scored against Praat, DisVoice (frame)"
+
+[groups.shimmer_pulses]
+basis = "literature"
+value = "10% relative"
+source = "Titze (1995); register v2 shimmer_local_synthetic (read in source)"
+truth = "per definition: Praat, eGeMAPS dB, DisVoice frame-peak"
+
+[groups.exact_period]
+basis = "literature"
+value = "5e-4 relative F0"
+source = "Boersma (1993) Table 1; register v2 F0_synthetic_periodic (read in source)"
+
+[groups.pitch_contour]
+basis = "literature_interpreted"
+value = "5e-4 x F0 per frame plus window term 0.5 max|F''| (W/2)^2 + max F (max|F'| W / (2 min F))^2"
+source = "Boersma (1993); window term derived in validation dictionary 4.68"
+tool_inputs = ["analysis window W (s)"]
+
+[groups.formants_legacy]
+basis = "literature"
+value = "+/-60 Hz per formant (in band); cascade-synthesis reference 31 / 40 / 26 Hz reported"
+source = "Monsen & Engebretson (1983), read in source: mean absolute error, men's formants, F0 100-300 Hz"
+
+[groups.formants_hillenbrand]
+basis = "literature"
+value = "men's-range F0 below 165 Hz: +/-60 Hz; women and children: F0 / 4"
+source = "Monsen & Engebretson (1983); Kent & Vorperian (2018), read in source"
+
+[groups.pitch_pulse_glide]
+basis = "derivation"
+value = "3 eps / D, eps = 5e-4 F0max + F0max^2 / sr (calset.tolerances.slope_tolerance)"
+note = "worst case: every frame off in the worst direction; pulse grid is int(t * sr)"
+
+[groups.pitch_pulse_steady]
+basis = "derivation"
+value = "voiced frames within [floor((D - W) / hop) + 1, ceil(D / hop) + 1] (voiced_frames_range)"
+tool_inputs = ["frame hop (s)", "analysis window W (s)"]
+
+[groups.hf_power_share]
+basis = "derivation"
+value = "+/- leakage share of the tool's window beyond 100 Hz (window_leakage, guard 100 Hz)"
+tool_inputs = ["window type", "FFT size"]
+truth = "exact by construction: bands occupy disjoint FFT bins, each scaled to unit RMS"
+
+[groups.alias_share]
+basis = "derivation"
+value = "+/- leakage share of the tool's window beyond 8 kHz (window_leakage, guard 8000 Hz)"
+tool_inputs = ["window type", "FFT size"]
+truth = "realised share: nominal at 32 kHz and above, 0 below 24 kHz (band empty)"
+
+[groups.rhythm_nviv]
+basis = "derivation"
+value = "first-order bound 100/(m-1) sum 4h/(a+b) (1 + |a-b|/(a+b)) (npvi_tolerance)"
+tool_inputs = ["frame hop h (s)"]
+
+[groups.pauses]
+basis = "derivation"
+value = "boundaries within one analysis hop; rate and mean follow"
+source = "register v2 pause_boundaries_synthetic"
+tool_inputs = ["frame hop (s)"]
+
+[groups.teager]
+basis = "derivation"
+value = "exact identity A^2 sin^2(2 pi f / sr); numerical precision only (float32 input)"
+
+[groups.cpps_series]
+basis = "ordering"
+value = "CPPS strictly decreasing clean > 0.05 > 0.15 > 0.3 > pure noise; HNR +/-3 dB of realised SNR where 0-40 dB"
+source = "HNR: Boersma (1993) p.108; register v2 HNR_synthetic_known_SNR (literature_interpreted). CPPS: register v2 CPPS report-only (no published known-answer tolerance)"
+
+[groups.white_noise]
+basis = "null_rule"
+value = "any numeric pitch, jitter, shimmer, HNR or formant value fails"
+source = "spec Part 2, decided 2026-12-01"
+
+[groups.spectral_entropy]
+basis = "ordering"
+value = "tone < white noise (absolute entropy depends on each tool's estimator and normalisation)"
+
+[groups.phase_coupling]
+basis = "ordering"
+value = "coupled > uncoupled"
+
+[groups.group_delay]
+basis = "ordering"
+value = "sharp > broad > bare resonance"
+
+[groups.gne_coupling]
+basis = "ordering"
+value = "coupled > uncoupled"
+
+[groups.breath_in_pauses]
+basis = "ordering"
+value = "strictly increasing with breath amplitude 0 < 0.01 < 0.02 < 0.03 < 0.05"
+
+[groups.teager_bands]
+basis = "ordering"
+value = "energy in the band that holds the noise exceeds the other band"
+
+[groups.formant_steps]
+basis = "ordering"
+value = "stepped F1 > static"
+
+[groups.formants_f2_movement]
+basis = "ordering"
+value = "F2 velocity steady < 400 Hz/s < 800 Hz/s"
+
+[groups.decay_tails]
+basis = "ordering"
+value = "HF-fast < equal < LF-fast on an HF/LF decay-rate ratio"
+
+[groups.noise_floor]
+basis = "ordering"
+value = "consistent and inconsistent floors are distinguished"

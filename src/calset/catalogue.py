@@ -26,6 +26,7 @@ from calset import spectrum as spc
 from calset import perturbation as p
 from calset import perturbation_truth as t
 from calset import pitch as pt
+from calset import tolerances as tol
 
 RATES = (8000, 16000, 22050, 44100, 48000)
 SEEDS = tuple(range(1, 11))  # 10 seeds per stochastic cell
@@ -152,8 +153,8 @@ def formant_movement_specs() -> Iterator[SignalSpec]:
 
 # ------------------------------------------------------------------------------------- pitch
 def pitch_specs() -> Iterator[SignalSpec]:
-    """KlattGrid contour voices (scored), legacy pulse glides and steady pulse voices
-    (report-only until their tolerance derivations are written)."""
+    """KlattGrid contour voices, legacy pulse glides and steady pulse voices (all scored; the
+    pulse groups by derived tolerances, calset.tolerances)."""
     for sr in RATES:
         for name, c in pt.CONTOURS.items():
             yield SignalSpec(
@@ -163,15 +164,14 @@ def pitch_specs() -> Iterator[SignalSpec]:
             )
         for a, b, d in pt.GLIDES:
             yield SignalSpec(
-                f"pitch/pulse_glide/sr{sr}/f0_{int(a)}_to_{int(b)}", "pitch_pulse_glide", "report_only", sr,
-                dict(f0_start=a, f0_end=b, duration=d, slope_hz_per_s=(b - a) / d,
-                     tolerance="derivation pending (spec Part 2)"),
+                f"pitch/pulse_glide/sr{sr}/f0_{int(a)}_to_{int(b)}", "pitch_pulse_glide", "scored", sr,
+                dict(f0_start=a, f0_end=b, duration=d, slope_hz_per_s=(b - a) / d),
                 lambda a=a, b=b, d=d, sr=sr: pt.glide_signal(a, b, d, sr),
             )
         for d in pt.STEADY_DURATIONS:
             yield SignalSpec(
-                f"pitch/pulse_steady/sr{sr}/d{d:.1f}s", "pitch_pulse_steady", "report_only", sr,
-                dict(f0=120.0, duration=d, tolerance="derivation pending (spec Part 2)"),
+                f"pitch/pulse_steady/sr{sr}/d{d:.1f}s", "pitch_pulse_steady", "scored", sr,
+                dict(f0=120.0, duration=d),
                 lambda d=d, sr=sr: p.jitter_signal(120.0, d, sr, 0.0, 1),
             )
 
@@ -256,7 +256,13 @@ def truth_for(spec: SignalSpec, record) -> Dict:
     if spec.group == "exact_period":
         out["f0_exact_hz"] = spec.params["f0_exact"]
     if spec.group == "pitch_pulse_glide":
-        out["slope_hz_per_s"] = spec.params["slope_hz_per_s"]
+        prm = spec.params
+        out["slope_hz_per_s"] = prm["slope_hz_per_s"]
+        out["tolerance"] = {"slope_hz_per_s": tol.slope_tolerance(prm["f0_start"], prm["f0_end"],
+                                                                   prm["duration"], spec.sr),
+                            "basis": "derivation (calset.tolerances.slope_tolerance)"}
     if spec.group == "pitch_pulse_steady":
         out["duration_s"] = spec.params["duration"]
+        out["tolerance"] = {"voiced_frames": "within voiced_frames_range(D, hop, window) for the tool's settings",
+                            "basis": "derivation (calset.tolerances.voiced_frames_range)"}
     return out

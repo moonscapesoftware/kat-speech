@@ -66,11 +66,11 @@ TRUTH_CHANGES = {
 
 # (family, group, role, label, fn(sr) -> signal or (signal, vad_end_s), truth or truth(sr), min_sr)
 SUITE_ROWS = [
-    ("spec", "spectral_entropy", "report_only", "tone_1000hz_32ms",
+    ("spec", "spectral_entropy", "ordering", "tone_1000hz_32ms",
      lambda sr: spc.tone_32ms(1000.0, sr), TONE_TRUTH, 0),
-    ("spec", "spectral_entropy", "report_only", "tone_2000hz_32ms",
+    ("spec", "spectral_entropy", "ordering", "tone_2000hz_32ms",
      lambda sr: spc.tone_32ms(2000.0, sr), TONE_TRUTH, 4001),
-    ("spec", "spectral_entropy", "report_only", "white_32ms",
+    ("spec", "spectral_entropy", "ordering", "white_32ms",
      lambda sr: spc.white_32ms(sr), {"expected": "spectral entropy near its maximum for the estimator",
                                      "ordering": "tone < white noise"}, 0),
     ("null", "white_noise", "null", "white_1s",
@@ -85,17 +85,17 @@ SUITE_ROWS = [
        (lambda sr, k=k: cp.glottal_modgd_set(sr)[k]),
        {"resonance_1000hz_bw": {"bare": None, "sharp": 30.0, "broad": 300.0}[k]}, 0)
       for k in ("bare", "sharp", "broad")],
-    *[("spec", "hf_power_share", "report_only", f"two_band_hf{hf}",
+    *[("spec", "hf_power_share", "scored", f"two_band_hf{hf}",
        (lambda sr, hf=hf: spc.synth_two_band(1 - hf, sr, seed=1)), {"hf_power_frac": hf}, 0)
       for hf in (0.2, 0.5, 0.8)],
-    ("spec", "hf_power_share", "report_only", "two_band_sr_sweep_hf0.5",
+    ("spec", "hf_power_share", "scored", "two_band_sr_sweep_hf0.5",
      lambda sr: spc.synth_two_band(0.5, sr, seed=2), {"hf_power_frac": 0.5}, 0),
-    *[("spec", "alias_share", "report_only", f"two_band_alias{a}",
+    *[("spec", "alias_share", "scored", f"two_band_alias{a}",
        (lambda sr, a=a: spc.synth_two_band_alias(a, sr, seed=1)),
        (lambda sr, a=a: {"alias_power_frac": a, "alias_share_realised": spc.alias_share_realised(a, sr)}),
        32000)
       for a in (0.1, 0.3, 0.6)],
-    ("spec", "alias_share", "report_only", "two_band_alias_gate",
+    ("spec", "alias_share", "scored", "two_band_alias_gate",
      lambda sr: spc.synth_two_band_alias(0.3, sr, seed=2),
      (lambda sr: {"alias_power_frac": 0.3, "alias_share_realised": spc.alias_share_realised(0.3, sr),
                   "expected": "alias band (12-16 kHz) present only when the rate is 32 kHz or more"}), 0),
@@ -104,9 +104,9 @@ SUITE_ROWS = [
        {"coupled": True, "mod_hz": m}, 0) for m in (3.0, 5.0, 8.0)],
     ("coup", "gne_coupling", "ordering", "gne_uncoupled",
      lambda sr: cp.synth_gne_uncoupled(2.0, sr, seed=2), {"coupled": False}, 0),
-    ("timing", "rhythm_nviv", "report_only", "intensity_regular",
+    ("timing", "rhythm_nviv", "scored", "intensity_regular",
      lambda sr: tm.synth_intensity_pulses([0.3] * 6, sr, seed=1), tm.nviv_truth([0.3] * 6), 0),
-    ("timing", "rhythm_nviv", "report_only", "intensity_irregular",
+    ("timing", "rhythm_nviv", "scored", "intensity_irregular",
      lambda sr: tm.synth_intensity_pulses([0.2, 0.4] * 3, sr, seed=2), tm.nviv_truth([0.2, 0.4] * 3), 0),
     ("timing", "pauses", "scored", "pauses_equal",
      lambda sr: tm.synth_pause_pattern([0.5] * 4, [0.2] * 3, sr, seed=1),
