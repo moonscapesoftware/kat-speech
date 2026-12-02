@@ -96,10 +96,18 @@ def write_set(specs: Iterable[c.SignalSpec], out: Path, set_id: str) -> Path:
         raise FileExistsError(f"{root} exists - sets are immutable; choose a new set id")
     root.mkdir(parents=True)
     created = datetime.now(timezone.utc).isoformat()
-    n_files = n_signals = 0
+    n_files = n_signals = n_not_built = 0
     with (root / "manifest.jsonl").open("w", encoding="utf-8") as man:
         for spec in specs:
-            sig, record = spec.build()
+            try:
+                sig, record = spec.build()
+            except ValueError as exc:  # cannot be built at this rate: an expected limit
+                entry = {"id": spec.id, "family": spec.family, "group": spec.group, "role": spec.role,
+                         "sr": spec.sr, "params": spec.params, "status": "not_constructible",
+                         "reason": f"{type(exc).__name__}: {exc}"}
+                man.write(json.dumps(jsonable(entry)) + "\n")
+                n_not_built += 1
+                continue
             folder, stem = location(spec)
             (root / folder).mkdir(parents=True, exist_ok=True)
             files = []
@@ -114,6 +122,7 @@ def write_set(specs: Iterable[c.SignalSpec], out: Path, set_id: str) -> Path:
                 "group": spec.group,
                 "role": spec.role,
                 "sr": spec.sr,
+                "status": "ok",
                 "params": spec.params,
                 "files": files,
                 "signal_dtype": str(np.asarray(sig).dtype),
@@ -137,7 +146,7 @@ def write_set(specs: Iterable[c.SignalSpec], out: Path, set_id: str) -> Path:
         "package": {"name": "mare-calset", "version": __version__},
         "python": platform.python_version(),
         "libraries": {lib: version(lib) for lib in LIBRARIES},
-        "counts": {"signals": n_signals, "audio_files": n_files},
+        "counts": {"signals": n_signals, "audio_files": n_files, "not_constructible": n_not_built},
         "layout": __doc__.split("Layout under <out>/<set_id>/:")[1].split("Paths in")[0].strip(),
     }
     (root / "manifest_header.json").write_text(json.dumps(header, indent=2), encoding="utf-8")

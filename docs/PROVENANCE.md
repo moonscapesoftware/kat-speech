@@ -87,3 +87,17 @@ estimate is about 0.4 % higher because the centred convolution clips the first p
 Float WAVs are written with scipy's writer. libsndfile adds a PEAK chunk with a timestamp to
 float WAVs, so the float files of calset_2026-09-26_v1 have build-time-dependent file hashes
 (their audio content is unaffected). The new sets' files are byte-identical on every rebuild.
+
+## Remaining legacy signals moved, 2026-12-01
+
+28 legacy functions and 2 truth helpers were copied character for character (by syntax-tree
+extraction from the frozen file, sha256 347d3650...) into timing, spectrum, energy, coupling,
+room, periodicity and formant_steps. Only the two private truth helpers were renamed
+(`_pause_truth` -> `pause_truth`, `_nviv_truth` -> `nviv_truth`). tests/test_legacy_moves.py
+proves all 45 kept suite signals per rate, the 3 band-noise assets and the 7 legacy resonator
+vowels identical at all five rates, with identical truth, and that the same 7 cells at 8 kHz
+(GNE, decay tails) cannot be built. Truth text is still the legacy wording; MARE-specific
+descriptions are reworded in a later truth change.
+
+Dropped by decision (spec Part 1): MDCT block spikes, the periodic 100 Hz signal, the pure
+statistics samples, synthetic speech-pause patterns and cascade-resonator formant vowels.

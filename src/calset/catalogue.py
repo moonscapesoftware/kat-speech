@@ -10,6 +10,7 @@ Roles:
   ordering     pass rule is the order across levels, no numeric tolerance
   report_only  measured and reported, never pass or fail (includes groups whose tolerance
                derivation is still pending)
+  null         no valid measurement of voice properties exists in the signal
 """
 
 from __future__ import annotations
@@ -20,6 +21,8 @@ from typing import Callable, Dict, Iterator, Tuple
 import numpy as np
 
 from calset import formants as fm
+from calset import legacy_catalogue as lc
+from calset import spectrum as spc
 from calset import perturbation as p
 from calset import perturbation_truth as t
 from calset import pitch as pt
@@ -173,11 +176,50 @@ def pitch_specs() -> Iterator[SignalSpec]:
             )
 
 
+# ------------------------------------------------------------------------- moved legacy suite
+def _suite_build(fn, truth, sr, min_sr):
+    out = fn(sr)
+    rec = dict(truth, nyquist_limited=sr < min_sr)
+    if isinstance(out, tuple):  # decay tails return (signal, end of the voiced part in s)
+        out, rec["vad_end_s"] = out
+    return out, rec
+
+
+def legacy_suite_specs() -> Iterator[SignalSpec]:
+    """Legacy suite signals, legacy noise assets and legacy resonator vowels, at every rate."""
+    for sr in RATES:
+        for family, group, role, label, fn, truth, min_sr in lc.SUITE_ROWS:
+            yield SignalSpec(
+                f"{family}/{group}/sr{sr}/{label}", group, role, sr, dict(label=label, min_sr=min_sr),
+                lambda fn=fn, truth=truth, sr=sr, min_sr=min_sr: _suite_build(fn, truth, sr, min_sr),
+            )
+        for kind, cutoff in lc.NOISE_ROWS:
+            stem = f"noise_{kind}_cutoff-{int(cutoff)}"
+            yield SignalSpec(
+                f"spec/band_noise/sr{sr}/{stem}", "band_noise", "report_only", sr,
+                dict(kind=kind, cutoff_hz=cutoff, carrier_hz=100.0, carrier_frac=0.25),
+                lambda kind=kind, cutoff=cutoff, sr=sr: spc.make_bandlimited_noise(cutoff, 1.0, sr, kind=kind),
+            )
+        for f0 in lc.LEGACY_VOWEL_F0S:
+            yield SignalSpec(
+                f"pert/legacy_resonator_vowels/sr{sr}/f0-{int(f0)}_clean", "legacy_resonator_vowels",
+                "report_only", sr, dict(f0=f0, duration=1.0, jitter=0.0, seed=42, resonators=p.LEGACY_RESONATORS),
+                lambda f0=f0, sr=sr: p.jitter_signal(f0, 1.0, sr, 0.0, 42, p.LEGACY_RESONATORS),
+            )
+        for j in lc.LEGACY_VOWEL_JITTERS:
+            yield SignalSpec(
+                f"pert/legacy_resonator_vowels/sr{sr}/f0-120_jitter-{j}", "legacy_resonator_vowels",
+                "report_only", sr, dict(f0=120.0, duration=1.0, jitter=j, seed=42, resonators=p.LEGACY_RESONATORS),
+                lambda j=j, sr=sr: p.jitter_signal(120.0, 1.0, sr, j, 42, p.LEGACY_RESONATORS),
+            )
+
+
 def all_specs() -> Iterator[SignalSpec]:
     yield from perturbation_specs()
     yield from formant_specs()
     yield from formant_movement_specs()
     yield from pitch_specs()
+    yield from legacy_suite_specs()
 
 
 # ------------------------------------------------------------------------------------- truth
@@ -191,7 +233,7 @@ def truth_for(spec: SignalSpec, record) -> Dict:
     train = record
     if spec.group == "exact_period":
         f0n = spec.params["f0_exact"]
-    elif spec.group in ("pitch_pulse_glide", "pitch_pulse_steady"):
+    elif spec.group in ("pitch_pulse_glide", "pitch_pulse_steady", "legacy_resonator_vowels"):
         f0n = spec.params.get("f0", spec.params.get("f0_start", 120.0))
     else:
         f0n = 120.0

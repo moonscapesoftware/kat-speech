@@ -4,9 +4,9 @@ Generators and documentation for a known-answer calibration set for speech measu
 tools: synthetic signals whose correct readings are fixed by construction, null and
 "no valid answer" signals, and resampled controls.
 
-**Status: pre-release, private.** The perturbation family (jitter, shimmer, exact-period
-F0, leakage) is cleaned up and buildable; other families are still served by the frozen
-legacy generators while they are cleaned up, signal by signal, under the equivalence tests.
+**Status: pre-release, private.** Every legacy signal kept for release now comes from a
+property module, proved identical to the frozen legacy generators at all five rates. The
+frozen copy stays only as the reference for those tests.
 
 ## Layout
 
@@ -14,7 +14,12 @@ legacy generators while they are cleaned up, signal by signal, under the equival
 src/calset/_legacy/             frozen verbatim generators + catalogue (do not edit)
 src/calset/perturbation.py      pulse-train voices: jitter, shimmer, exact periods
 src/calset/perturbation_truth.py  truth under Praat, eGeMAPS and DisVoice definitions; pulse sidecars
+src/calset/formants.py          KlattGrid vowels, contour rendering (the only Parselmouth module)
+src/calset/pitch.py             F0 contours, pulse glides
+src/calset/timing.py, spectrum.py, energy.py, coupling.py, room.py, periodicity.py,
+  formant_steps.py              legacy suite signals, moved verbatim, by property
 src/calset/catalogue.py         every signal the release ships: id, group, role, params, truth
+src/calset/legacy_catalogue.py  the legacy suite calls, repeated through the new modules
 src/calset/build.py             writes a set: audio (float32 + 16-bit), sidecars, manifest
 tests/                          contracts: legacy equivalence, truth, catalogue, build
 docs/PROVENANCE.md              where every copied file came from, with hashes and checks

@@ -1,0 +1,124 @@
+"""Catalogue entries for the legacy suite signals moved into property modules.
+
+Each entry repeats the frozen suite's call (same function, arguments and seed) through the new
+modules, with the group and role decided in spec Parts 1 and 2. Labels are the legacy labels,
+so tests/test_legacy_moves.py can match every entry to its legacy signal. Dropped by decision
+(spec Part 1): MDCT spikes (t15), the periodic 100 Hz signal (t08), pure statistics (t09),
+synthetic speech-pause patterns and cascade-resonator formant vowels.
+
+Truth text is the legacy text, unchanged, in this move; rewording MARE-specific descriptions
+into tool-neutral ones is a later truth change.
+
+A row whose signal cannot be built at a rate (a band edge at or above Nyquist) raises
+ValueError when built; the build records it as not constructible (an expected limit).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from calset import coupling as cp
+from calset import energy as en
+from calset import formant_steps as fs
+from calset import periodicity as pe
+from calset import room as rm
+from calset import spectrum as spc
+from calset import timing as tm
+
+CPPS_FORMANTS = [(700, 80), (1220, 90), (2600, 100)]
+
+
+def _cpps_noise(sr, i):
+    clean = pe.synth_clean_vowel_cpps(120.0, 2.0, sr, formants=CPPS_FORMANTS, seed=1)
+    return pe.cpps_noisy_series(clean)[i]
+
+
+# (family, group, role, label, fn(sr) -> signal or (signal, vad_end_s), truth, min_sr)
+SUITE_ROWS = [
+    ("spec", "spectral_entropy", "report_only", "tone_1000hz_32ms",
+     lambda sr: spc.tone_32ms(1000.0, sr), {"expected_entropy": 0.0}, 0),
+    ("spec", "spectral_entropy", "report_only", "tone_2000hz_32ms",
+     lambda sr: spc.tone_32ms(2000.0, sr), {"expected_entropy": 0.0}, 4001),
+    ("spec", "spectral_entropy", "report_only", "white_32ms",
+     lambda sr: spc.white_32ms(sr), {"expected": "near log2(n_bins)"}, 0),
+    ("null", "white_noise", "null", "white_1s",
+     spc.white_1s, {"expected_coherence": 2 / np.pi}, 0),
+    ("coup", "phase_coupling", "ordering", "qpc_coupled",
+     lambda sr: cp.synth_qpc_signal(500.0, 1200.0, sr, 2.0, True, 1),
+     {"f_a": 500.0, "f_b": 1200.0, "coupled": True}, 3401),
+    ("coup", "phase_coupling", "ordering", "qpc_uncoupled",
+     lambda sr: cp.synth_qpc_signal(500.0, 1200.0, sr, 2.0, False, 1),
+     {"f_a": 500.0, "f_b": 1200.0, "coupled": False}, 3401),
+    *[("coup", "group_delay", "ordering", f"glottal_modgd_{k}",
+       (lambda sr, k=k: cp.glottal_modgd_set(sr)[k]),
+       {"resonance_1000hz_bw": {"bare": None, "sharp": 30.0, "broad": 300.0}[k]}, 0)
+      for k in ("bare", "sharp", "broad")],
+    *[("spec", "hf_power_share", "report_only", f"two_band_hf{hf}",
+       (lambda sr, hf=hf: spc.synth_two_band(1 - hf, sr, seed=1)), {"hf_power_frac": hf}, 0)
+      for hf in (0.2, 0.5, 0.8)],
+    ("spec", "hf_power_share", "report_only", "two_band_sr_sweep_hf0.5",
+     lambda sr: spc.synth_two_band(0.5, sr, seed=2), {"hf_power_frac": 0.5}, 0),
+    *[("spec", "alias_share", "report_only", f"two_band_alias{a}",
+       (lambda sr, a=a: spc.synth_two_band_alias(a, sr, seed=1)), {"alias_power_frac": a}, 32000)
+      for a in (0.1, 0.3, 0.6)],
+    ("spec", "alias_share", "report_only", "two_band_alias_gate",
+     lambda sr: spc.synth_two_band_alias(0.3, sr, seed=2),
+     {"expected": "NaN when sr < 32000 (by-design gate)"}, 0),
+    *[("coup", "gne_coupling", "ordering", f"gne_coupled_{m}hz",
+       (lambda sr, m=m: cp.synth_gne_coupled(2.0, sr, mod_freq=m, seed=1)),
+       {"coupled": True, "mod_hz": m}, 0) for m in (3.0, 5.0, 8.0)],
+    ("coup", "gne_coupling", "ordering", "gne_uncoupled",
+     lambda sr: cp.synth_gne_uncoupled(2.0, sr, seed=2), {"coupled": False}, 0),
+    ("timing", "rhythm_nviv", "report_only", "intensity_regular",
+     lambda sr: tm.synth_intensity_pulses([0.3] * 6, sr, seed=1), tm.nviv_truth([0.3] * 6), 0),
+    ("timing", "rhythm_nviv", "report_only", "intensity_irregular",
+     lambda sr: tm.synth_intensity_pulses([0.2, 0.4] * 3, sr, seed=2), tm.nviv_truth([0.2, 0.4] * 3), 0),
+    ("timing", "pauses", "scored", "pauses_equal",
+     lambda sr: tm.synth_pause_pattern([0.5] * 4, [0.2] * 3, sr, seed=1),
+     tm.pause_truth([0.5] * 4, [0.2] * 3), 0),
+    ("timing", "pauses", "scored", "pauses_varied",
+     lambda sr: tm.synth_pause_pattern([0.5] * 5, [0.1, 0.2, 0.3, 0.4], sr, seed=2),
+     tm.pause_truth([0.5] * 5, [0.1, 0.2, 0.3, 0.4]), 0),
+    ("timing", "breath_in_pauses", "ordering", "breath_0.0",
+     lambda sr: tm.synth_breath_pattern_ihr([0.5] * 3, [0.5] * 2, sr, breath_amplitude=0.0, seed=1),
+     {"breath_amplitude": 0.0}, 0),
+    *[("timing", "breath_in_pauses", "ordering", f"breath_{a}",
+       (lambda sr, a=a: tm.synth_breath_pattern_ihr([0.5] * 3, [0.5] * 2, sr, breath_amplitude=a, seed=2)),
+       {"breath_amplitude": a}, 0) for a in (0.01, 0.02, 0.03, 0.05)],
+    ("energy", "teager", "scored", "teo_smooth_500hz",
+     lambda sr: en.synth_smooth_tone_teo(500.0, 1.0, sr), {"expected": "near-floor both bands"}, 0),
+    ("energy", "teager_bands", "ordering", "teo_noise_low_band",
+     lambda sr: en.synth_turbulent_noise_teo(500, 2500, 1.0, sr, seed=1), {"band_hz": [500, 2500]}, 5001),
+    ("energy", "teager_bands", "ordering", "teo_noise_high_band",
+     lambda sr: en.synth_turbulent_noise_teo(3500, 7500, 1.0, sr, seed=2), {"band_hz": [3500, 7500]}, 15001),
+    ("form", "formant_steps", "ordering", "velocity_static",
+     lambda sr: fs.synth_vowel_velocity(120.0, 1.0, sr, formants=[(500, 80), (1500, 100), (2500, 120)]),
+     {"f1_steps": None}, 0),
+    ("form", "formant_steps", "ordering", "velocity_stepped_f1",
+     fs.stepped_f1_velocity, {"f1_steps_hz": [400, 800, 400, 800], "seg_s": 0.3}, 0),
+    *[("room", "decay_tails", "ordering", lab,
+       (lambda sr, lf=lf, hf=hf, s=s: rm.synth_decay_tail_drr(lf, hf, 1.0, sr, seed=s)),
+       {"lf_decay": lf, "hf_decay": hf}, 0)
+      for lab, lf, hf, s in (("drr_hf_fast", 0.0005, 0.01, 1), ("drr_equal", 0.005, 0.005, 2),
+                             ("drr_lf_fast", 0.01, 0.0005, 3))],
+    ("energy", "noise_floor", "ordering", "floor_consistent",
+     lambda sr: en.synth_silent_frame_pattern(1.0, sr, True, seed=1), {"consistent": True}, 0),
+    ("energy", "noise_floor", "ordering", "floor_inconsistent",
+     lambda sr: en.synth_silent_frame_pattern(1.0, sr, False, seed=2), {"consistent": False}, 0),
+    ("period", "cpps_series", "ordering", "cpps_clean",
+     lambda sr: pe.synth_clean_vowel_cpps(120.0, 2.0, sr, formants=CPPS_FORMANTS, seed=1),
+     {"expected": "highest CPPS"}, 0),
+    *[("period", "cpps_series", "ordering", f"cpps_noise_{lvl}",
+       (lambda sr, i=i: _cpps_noise(sr, i)), {"noise_sd": lvl}, 0)
+      for i, lvl in enumerate((0.05, 0.15, 0.3))],
+    ("period", "cpps_series", "ordering", "cpps_pure_noise",
+     pe.cpps_pure_noise, {"expected": "lowest CPPS"}, 0),
+]
+
+# Band-limited noise with a 100 Hz carrier (legacy noise_* assets); truth from make_bandlimited_noise.
+NOISE_ROWS = [("white", 4000.0), ("white", 6000.0), ("pink", 4000.0)]
+
+# Legacy resonator vowels (pulse trains through the three legacy resonators, seed 42), report-only:
+# superseded for F0 by the exact-period group and for jitter by the 10-seed groups, kept for continuity.
+LEGACY_VOWEL_F0S = (100.0, 120.0, 150.0, 220.0)
+LEGACY_VOWEL_JITTERS = (0.005, 0.02, 0.05)
