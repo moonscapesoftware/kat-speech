@@ -7,7 +7,9 @@ so tests/test_legacy_moves.py can match every entry to its legacy signal. Droppe
 synthetic speech-pause patterns and cascade-resonator formant vowels.
 
 Truth is the legacy truth except where TRUTH_CHANGES says otherwise (tool-neutral wording and
-realised values, 2026-12-01); the signals themselves are unchanged.
+realised values, 2026-12-01). Signals are the legacy signals except the six in LEVEL_CHANGES,
+rescaled 2026-12-02 so they no longer clip when written as 16-bit (decided by Chris after the
+datacard review); only their level changes, never their shape.
 
 A row whose signal cannot be built at a rate (a band edge at or above Nyquist) raises
 ValueError when built; the build records it as not constructible (an expected limit).
@@ -63,6 +65,26 @@ TRUTH_CHANGES = {
     "cpps_noise_0.15": "as cpps_noise_0.05",
     "cpps_noise_0.3": "as cpps_noise_0.05",
 }
+
+# Signals whose float peak reached or passed full scale, so their 16-bit copies clipped (rc1,
+# every rate): label -> target peak. The whole signal is scaled by target / legacy peak; no
+# truth depends on absolute level (null rule, entropy ordering, CPPS ordering, modgd ordering).
+LEVEL_CHANGES = {
+    "white_1s": 0.7,          # legacy peak about 4.3: 16-bit copy clipped heavily
+    "white_32ms": 0.7,        # about 3.5
+    "cpps_pure_noise": 0.7,   # about 2.2
+    "tone_1000hz_32ms": 0.99, # peak 1.0: clipped by one step at the peak
+    "tone_2000hz_32ms": 0.99,
+    "glottal_modgd_bare": 0.99,
+}
+
+
+def rescale(sig, target_peak):
+    """Scale a whole signal to target_peak, keeping its dtype; returns (signal, gain)."""
+    x = np.asarray(sig)
+    gain = float(target_peak / np.max(np.abs(x.astype(np.float64))))
+    return (x.astype(np.float64) * gain).astype(x.dtype), gain
+
 
 # (family, group, role, label, fn(sr) -> signal or (signal, vad_end_s), truth or truth(sr), min_sr)
 SUITE_ROWS = [

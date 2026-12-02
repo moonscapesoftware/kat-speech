@@ -32,6 +32,9 @@ def test_suite_moves_identical(sr):
             continue
         new_sig, rec = s.build()
         assert np.asarray(new_sig).dtype == np.asarray(old_sig).dtype, s.id
+        if s.params["label"] in lc.LEVEL_CHANGES:  # deliberate level change: same signal, scaled
+            old_sig, gain = lc.rescale(old_sig, lc.LEVEL_CHANGES[s.params["label"]])
+            assert rec["level_change"]["gain_from_legacy"] == gain, s.id
         assert np.array_equal(np.asarray(new_sig), np.asarray(old_sig)), s.id
         if s.params["label"] not in lc.TRUTH_CHANGES:  # deliberate truth changes are tested below
             for k, v in rec.items():
@@ -112,3 +115,25 @@ def test_band_noise_centroid_is_the_whole_signal_centroid():
         s = next(x for x in SPECS if x.sr == sr and x.id.endswith("noise_white_cutoff-4000"))
         sig, rec = s.build()
         assert 100.0 < rec["power_centroid_hz"] < 2000.0  # carrier at 100 Hz pulls below cutoff / 2
+
+
+def test_level_changes_cover_exactly_the_clipping_signals():
+    full = 32767 / 32768
+    for sr in RATES:
+        legacy = _legacy_suite(sr)
+        released = {row[3] for row in lc.SUITE_ROWS}  # dropped legacy signals are not checked
+        clipping = {lab for lab, (sig, _) in legacy.items() if lab in released
+                    and sig is not None and np.max(np.abs(np.asarray(sig, np.float64))) > full}
+        assert clipping == set(lc.LEVEL_CHANGES), sr
+
+
+def test_no_native_signal_reaches_full_scale():
+    """Every float signal must survive the 16-bit write unclipped (peak below 32767/32768)."""
+    full = 32767 / 32768
+    for s in c.all_specs():
+        try:
+            sig, _ = s.build()
+        except (ValueError, ImportError):
+            continue
+        assert np.max(np.abs(np.asarray(sig, np.float64))) <= full, s.id
+

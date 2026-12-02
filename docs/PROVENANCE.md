@@ -180,5 +180,9 @@ Human recordings are references, never truth, and carry their own licences, kept
   16-bit, so float and 16-bit copies differ by under one step with a half-step mean offset, not
   "the same values". Six legacy signals peak at or above full scale at every rate and clip in
   their 16-bit copies (white noise null 4.3, entropy white noise 3.5, CPPS pure noise 2.2;
-  entropy tones and bare group-delay train 1.0). Disclosed in the datacard; fix pending a decision.
+  entropy tones and bare group-delay train 1.0). Fixed the same day (Chris approved): legacy_catalogue.LEVEL_CHANGES rescales those six
+  signals, whole-signal gain only (noise to peak 0.7, tones and the bare train to 0.99), with the
+  gain in each truth record. tests/test_legacy_moves.py checks each is exactly the legacy signal
+  times that gain, that the list is exactly the released signals that reached full scale, and
+  that no signal in the catalogue reaches full scale.
 

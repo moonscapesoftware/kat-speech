@@ -42,11 +42,10 @@ offset of half a step. Truth is computed from the generator, so it holds for bot
 quantisation. The clipping and G.711 signals are built on the 16-bit grid, so their two files
 hold identical values.
 
-**Known issue in rc1:** six legacy signals have float peaks at or above full scale, at every
-rate, so their 16-bit copies clip: three noise signals heavily (white noise for the null test,
-peak 4.3; white noise for spectral entropy, 3.5; the CPPS pure-noise step, 2.2) and three by
-one step at their peak (two entropy tones and the bare group-delay pulse train, peak 1.0). Their
-float files are unaffected. A fix is pending before release.
+**Levels:** every float signal peaks below full scale, so no 16-bit copy clips (checked by a
+test over the whole catalogue). Six legacy signals that reached full scale were rescaled on
+2026-12-02, level only: three noise signals to peak 0.7 and two tones and a pulse train to 0.99.
+Each one's truth record gives the gain applied.
 
 | Part | What | Truth |
 | --- | --- | --- |

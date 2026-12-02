@@ -184,11 +184,15 @@ def pitch_specs() -> Iterator[SignalSpec]:
 
 
 # ------------------------------------------------------------------------- moved legacy suite
-def _suite_build(fn, truth, sr, min_sr):
+def _suite_build(fn, truth, sr, min_sr, label=None):
     out = fn(sr)
     rec = dict(truth(sr) if callable(truth) else truth, nyquist_limited=sr < min_sr)
     if isinstance(out, tuple):  # decay tails return (signal, end of the voiced part in s)
         out, rec["vad_end_s"] = out
+    if label in lc.LEVEL_CHANGES:  # rescaled so the 16-bit copy does not clip (2026-12-02)
+        out, gain = lc.rescale(out, lc.LEVEL_CHANGES[label])
+        rec["level_change"] = {"target_peak": lc.LEVEL_CHANGES[label], "gain_from_legacy": gain,
+                               "reason": "legacy peak at or above full scale; 16-bit copy clipped"}
     return out, rec
 
 
@@ -204,7 +208,7 @@ def legacy_suite_specs() -> Iterator[SignalSpec]:
         for family, group, role, label, fn, truth, min_sr in lc.SUITE_ROWS:
             yield SignalSpec(
                 f"{family}/{group}/sr{sr}/{label}", group, role, sr, dict(label=label, min_sr=min_sr),
-                lambda fn=fn, truth=truth, sr=sr, min_sr=min_sr: _suite_build(fn, truth, sr, min_sr),
+                lambda fn=fn, truth=truth, sr=sr, min_sr=min_sr, label=label: _suite_build(fn, truth, sr, min_sr, label),
             )
         for kind, cutoff in lc.NOISE_ROWS:
             stem = f"noise_{kind}_cutoff-{int(cutoff)}"
