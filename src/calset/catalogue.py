@@ -20,7 +20,11 @@ from typing import Callable, Dict, Iterator, Tuple
 
 import numpy as np
 
+from dataclasses import replace
+
 from calset import formants as fm
+from calset import invariance as inv
+from calset import nulls as nl
 from calset import legacy_catalogue as lc
 from calset import spectrum as spc
 from calset import perturbation as p
@@ -220,12 +224,73 @@ def legacy_suite_specs() -> Iterator[SignalSpec]:
             )
 
 
+# ------------------------------------------------------------------------------ no valid answer
+def null_specs() -> Iterator[SignalSpec]:
+    for sr in RATES:
+        for name, fn in nl.NULLS.items():
+            yield SignalSpec(f"null/no_valid_answer/sr{sr}/{name}", "no_valid_answer", "null", sr,
+                             dict(name=name), lambda fn=fn, sr=sr: fn(sr))
+
+
+# ---------------------------------------------------------------------------------- invariance
+INVARIANCE_BASES = ("exact_period_120", "klatt_schwa", "shimmer_2pct")
+LENGTHS_S = (3.0, 10.0)
+
+
+def _base(name: str, sr: int, duration: float = None):
+    """Reference signal and its truth for an invariance pair."""
+    if name == "exact_period_120":
+        period = p.nearest_exact_period(sr, 120.0)
+        d = 1.0 if duration is None else duration
+        train = p.exact_period_pulses(sr, period, d)
+        spec = SignalSpec(f"pert/exact_period/sr{sr}/p{period}", "exact_period", "scored", sr,
+                          dict(period_samples=period, f0_exact=sr / period, duration=d))
+        return p.render(train), truth_for(spec, train), spec.id
+    if name == "klatt_schwa":
+        v = fm.LEGACY_VOWELS["schwa-like"]
+        if duration is not None:
+            v = replace(v, duration=duration)
+        return fm.render(v, sr), fm.truth(v, sr), f"form/legacy/sr{sr}/schwa-like"
+    spec = next(x for x in perturbation_specs() if x.id == f"pert/shimmer_pulses/sr{sr}/s0.020/s01")
+    sig, train = spec.build()
+    return sig, truth_for(spec, train), spec.id
+
+
+def _invariant(name, sr, transform, duration=None):
+    sig, truth, ref = _base(name, sr, duration)
+    if transform[0] == "gain":
+        sig = inv.apply_gain(sig, transform[1])
+    elif transform[0] == "dc":
+        sig = inv.add_dc(sig, transform[1])
+    return sig, {"reference_id": ref, "transform": {"kind": transform[0], "value": transform[1]},
+                 "reference_truth": truth,
+                 "pass_rule": "reading equals the reference reading within the class tolerance"}
+
+
+def invariance_specs() -> Iterator[SignalSpec]:
+    for sr in RATES:
+        for b in INVARIANCE_BASES:
+            for g in inv.GAINS_DB:
+                yield SignalSpec(f"inv/gain/sr{sr}/{b}_{int(g)}db", "invariance_gain", "scored", sr,
+                                 dict(base=b, gain_db=g), lambda b=b, sr=sr, g=g: _invariant(b, sr, ("gain", g)))
+            yield SignalSpec(f"inv/dc/sr{sr}/{b}_dc{inv.DC_OFFSET}", "invariance_dc", "scored", sr,
+                             dict(base=b, dc_offset=inv.DC_OFFSET),
+                             lambda b=b, sr=sr: _invariant(b, sr, ("dc", inv.DC_OFFSET)))
+        for b in ("exact_period_120", "klatt_schwa"):  # deterministic: same truth at any length
+            for d in LENGTHS_S:
+                yield SignalSpec(f"inv/length/sr{sr}/{b}_{int(d)}s", "invariance_length", "scored", sr,
+                                 dict(base=b, duration=d),
+                                 lambda b=b, sr=sr, d=d: _invariant(b, sr, ("length", d), duration=d))
+
+
 def all_specs() -> Iterator[SignalSpec]:
     yield from perturbation_specs()
     yield from formant_specs()
     yield from formant_movement_specs()
     yield from pitch_specs()
     yield from legacy_suite_specs()
+    yield from null_specs()
+    yield from invariance_specs()
 
 
 # ------------------------------------------------------------------------------------- truth

@@ -123,3 +123,23 @@ value = "HF-fast < equal < LF-fast on an HF/LF decay-rate ratio"
 [groups.noise_floor]
 basis = "ordering"
 value = "consistent and inconsistent floors are distinguished"
+
+[groups.no_valid_answer]
+basis = "null_rule"
+value = "any numeric value for a measure listed in invalid_measures fails"
+source = "spec Part 2, decided 2026-12-01"
+
+[groups.invariance_gain]
+basis = "derivation"
+value = "reading within the reference class tolerance of the reference reading"
+source = "spec Part 2 item 5, decided 2026-12-01"
+
+[groups.invariance_dc]
+basis = "derivation"
+value = "reading within the reference class tolerance of the reference reading"
+source = "spec Part 2 item 5, decided 2026-12-01"
+
+[groups.invariance_length]
+basis = "derivation"
+value = "reading within the reference class tolerance of the reference reading"
+source = "spec Part 2 item 5, decided 2026-12-01"
