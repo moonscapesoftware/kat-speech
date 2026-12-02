@@ -28,6 +28,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 calset = ["*.toml"]
+"calset.human" = ["*.csv"]  # checksum lists only; no human audio is packaged
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

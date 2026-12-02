@@ -134,3 +134,12 @@ tests/test_legacy_moves.py:
 - GCI sidecar (_gci.csv): one row per period, at te (the LF instant of main excitation). At high Rd the sampled minimum of the derivative can fall a few samples before te (3.8 samples at 48 kHz for Rd 2.7, i.e. 0.08 ms, inside the 0.25 ms GCI window).
 - lf_formants (scored) repeats the 3 legacy and 12 Hillenbrand targets; each truth names its KlattGrid twin, so a tool's error can be compared across engines. Formants at or above Nyquist are left out of the cascade and flagged.
 - lf_voice_quality (ordering): the schwa-like vowel at Rd 0.3 / 0.6 / 1.0 / 1.7 / 2.7; source H1-H2 runs -4.0 to 19.3 dB.
+
+## Human tier (added 2026-12-01)
+
+Human recordings are references, never truth, and carry their own licences, kept apart from the synthetic set. No human audio is stored in the repository; only checksum lists are.
+
+- PTDB-TUG subset (calset.human.ptdb): all 20 speakers x TIMIT sa1 and sa2 = 40 utterances, microphone + laryngograph (48 kHz) + RAPT reference .f0 (32 ms window, 10 ms hop; columns from the PTDB-TUG report section 7.2). 120 files, 58.6 MB, byte-identical copies verified against ptdb_subset_files.csv. Licence: ODbL 1.0 / DbCL 1.0 (TU Graz SPSC page), so the subset is offered under ODbL in its own folder with LICENCE.txt. Role: report_only.
+- Hillenbrand et al. (1995) (calset.human.hillenbrand): not bundled. The GitHub host (santiagobarreda/hillenbrand_et_al_1995) states the recordings are hosted with permission from Jim Hillenbrand; the repository's MIT licence (Barreda 2024) does not license the recordings for redistribution by others. Ships a fetch script pinned to commit 6dd44de: the archive (21,748,822 bytes, sha256 25605485...) and all 1,668 tokens are verified before extraction. Download from the pinned URL checked byte-identical to the local copy on 2026-12-01.
+- Excluded: CSTR FDA (no licence stated; internal use only). CMU ARCTIC packed releases (speech only, no laryngograph channel; adds nothing over the synthetic set).
+- VCTK (CC BY 4.0): pending; the speech-plus-silence clip will be added once the local copy is located.
