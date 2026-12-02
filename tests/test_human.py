@@ -59,3 +59,34 @@ def test_hillenbrand_extracts_and_verifies_from_local_copy(tmp_path):
     out = hb.fetch(tmp_path, H95_ZIP)
     assert len(list(out.rglob("*.wav"))) == 1668
     assert (out / "vowdata.dat").exists() and "Not redistributed" in (out / "POINTER.txt").read_text()
+
+
+VCTK_CLIP = Path(os.environ.get("CALSET_VCTK_CLIP", Path(__file__).resolve().parents[1] / "_CUSTODIAN" / "p226_016_mic1.flac"))
+
+
+def test_vctk_padding_maths():
+    import numpy as np
+    from calset.human import vctk
+    y = np.ones(48000 * 2)
+    v = {name: (sig, truth) for name, sig, truth in vctk.variants(y, 48000)}
+    assert set(v) == {"orig", "pad1s_zeros", "pad1s_floor_m60dbfs", "pad3s_zeros", "pad3s_floor_m60dbfs"}
+    sig, truth = v["pad3s_zeros"]
+    assert len(sig) == 48000 * 5 and not sig[96000:].any()
+    assert truth["speech_ratio_factor"] == pytest.approx(2 / 5)
+    floor = v["pad1s_floor_m60dbfs"][0][96000:]
+    assert 20 * np.log10(np.sqrt(np.mean(floor ** 2))) == pytest.approx(-60, abs=0.2)
+
+
+@pytest.mark.skipif(not VCTK_CLIP.exists(), reason="VCTK p226_016 clip not available locally")
+def test_vctk_build_pinned_and_reproducible(tmp_path):
+    from calset.human import vctk
+    a = vctk.build(VCTK_CLIP, tmp_path / "a")
+    b = vctk.build(VCTK_CLIP, tmp_path / "b")
+    ra = (a / "manifest.jsonl").read_text(encoding="utf-8")
+    assert ra == (b / "manifest.jsonl").read_text(encoding="utf-8")  # byte-identical rebuild
+    recs = [json.loads(l) for l in ra.splitlines()]
+    assert len(recs) == 5 and "Attribution 4.0 International" in (a / "LICENCE.txt").read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="pinned"):
+        bad = tmp_path / "bad.flac"
+        bad.write_bytes(VCTK_CLIP.read_bytes()[:-1] + b"\0")
+        vctk.build(bad, tmp_path / "c")

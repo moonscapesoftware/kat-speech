@@ -178,3 +178,10 @@ note = "second engine; a tool's error on an LF vowel and on its KlattGrid twin s
 basis = "ordering"
 value = "a measured H1-H2 or open-quotient measure rises with Rd (0.3, 0.6, 1.0, 1.7, 2.7)"
 source = "Fant (1995) STL-QPSR 36(2-3) Eqs. 2-4 and Fig. 2, read in source; p. 121 states the direction (higher Rk and Ra raise the fundamental, higher Rg favours H2). Source H1-H2 is computed exactly per file and checked monotonic in tests"
+
+[groups.speech_ratio_real]
+basis = "derivation"
+value = "speech ratio on a padded clip = r0 * T / (T + P), r0 the tool's own reading on the original; tolerance hop / (T + P)"
+source = "derivation (spec Part 2, real speech plus silence): one analysis hop of the tool at the padding edge; replaces the unsourced suite value +/-0.05"
+tool_inputs = ["analysis hop (s)"]
+applies_to = "human tier, calset.human.vctk (VCTK p226_016 plus 1 s / 3 s of zeros or -60 dBFS floor)"
