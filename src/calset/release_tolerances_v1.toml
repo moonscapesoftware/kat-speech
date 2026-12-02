@@ -150,7 +150,7 @@ value = "exact: clipping rate = share of samples at full scale (+/-32767 in the 
 
 [groups.dc_offset]
 basis = "derivation"
-value = "exact to one 16-bit step (1 / 32767) of the realised signal mean"
+value = "exact to one 16-bit step (1 / 32768, libsndfile's scale) of the realised signal mean"
 
 [groups.codec_lattice]
 basis = "ordering"
