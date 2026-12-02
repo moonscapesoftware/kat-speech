@@ -23,7 +23,7 @@ the synthetic files alone; ranking tools by a single score without reading the p
 
 ## Composition
 
-**Size (release candidate rc1, 2026-12-02):** about 6,000 WAV files and 740 MB uncompressed.
+**Size (release candidate rc2, 2026-12-02):** about 6,000 WAV files and 740 MB uncompressed.
 
 | Part | Files | Audio | Size |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ are in `docs/TEST_TABLE.md`. Native rates: 8, 16, 22.05, 44.1 and 48 kHz.
 **Two formats per signal.** The float file is the generator's output. The 16-bit file is
 written from it by libsndfile 1.2.2 (bundled with soundfile 0.13.1), which truncates: float x
 becomes floor(x × 32768), clipped to [-32768, 32767], with no dither (measured 2026-12-02). In
-range the two files differ by less than one 16-bit step (about -90 dBFS), with an average
+range the two files differ by at most one 16-bit step (about -90 dBFS), with an average
 offset of half a step. Truth is computed from the generator, so it holds for both within that
 quantisation. The clipping and G.711 signals are built on the 16-bit grid, so their two files
 hold identical values.

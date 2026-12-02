@@ -185,4 +185,10 @@ Human recordings are references, never truth, and carry their own licences, kept
   gain in each truth record. tests/test_legacy_moves.py checks each is exactly the legacy signal
   times that gain, that the list is exactly the released signals that reached full scale, and
   that no signal in the catalogue reaches full scale.
+- kat-speech_2026-12-02_rc2 (commit 1b928ca), same folder. First build under the KAT-Speech name,
+  after the level fix. Same 1,863 signals and 5,970 audio files; built in 243 s. Verified as rc1
+  (all checksums, no absolute paths, one-per-group rebuild byte-identical). Against rc1, exactly
+  66 records changed audio: the six rescaled signals at five rates (30 native) and their
+  resampled copies (36). No native signal's 16-bit copy now differs from its float file by more
+  than one step. Release candidate, not published.
 
