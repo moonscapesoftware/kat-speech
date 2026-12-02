@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple  # noqa: F401  (used in copied annotations)
 
 import numpy as np
 
-# moved verbatim from calset._legacy.generators L315 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L315 (function body unchanged)
 def synth_qpc_signal(f_a, f_b, sr, duration, coupled, seed):
     rng = np.random.default_rng(seed)
     n = int(duration * sr)
@@ -37,7 +37,7 @@ def synth_qpc_signal(f_a, f_b, sr, duration, coupled, seed):
     return sig.astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L340 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L340 (function body unchanged)
 def formant_resonator_modgd(sig, f_hz, bw_hz, sr):
     theta = 2 * np.pi * f_hz / sr
     r = np.exp(-np.pi * bw_hz / sr)
@@ -49,7 +49,7 @@ def formant_resonator_modgd(sig, f_hz, bw_hz, sr):
     return lfilter([gain], [1, a1, a2], sig)
 
 
-# moved verbatim from calset._legacy.generators L352 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L352 (function body unchanged)
 def synth_glottal_for_modgd(f0, duration, sr, seed=42):
     t = 0.0
     pulse_times = []
@@ -66,7 +66,7 @@ def synth_glottal_for_modgd(f0, duration, sr, seed=42):
     return np.convolve(sig, pulse_shape, mode="same")
 
 
-# moved verbatim from calset._legacy.generators L781 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L781 (function body unchanged)
 def glottal_modgd_set(sr: int) -> Dict[str, np.ndarray]:  # Test 11, L794-801
     bare = synth_glottal_for_modgd(120.0, 1.0, sr).astype(np.float32)
     return {
@@ -76,7 +76,7 @@ def glottal_modgd_set(sr: int) -> Dict[str, np.ndarray]:  # Test 11, L794-801
     }
 
 
-# moved verbatim from calset._legacy.generators L431 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L431 (function body unchanged)
 def synth_gne_coupled(duration, sr, mod_freq=5.0, seed=42):
     rng = np.random.default_rng(seed)
     n = int(duration * sr)
@@ -95,7 +95,7 @@ def synth_gne_coupled(duration, sr, mod_freq=5.0, seed=42):
     return sig.astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L450 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L450 (function body unchanged)
 def synth_gne_uncoupled(duration, sr, seed=42):
     rng = np.random.default_rng(seed)
     n = int(duration * sr)

@@ -18,7 +18,7 @@ from typing import Dict, Tuple
 
 import numpy as np
 
-from calset import perturbation as p
+from kat_speech import perturbation as p
 
 STEADY_F0S = (40.0, 50.0, 70.0, 90.0)
 IRREGULAR_SPREADS = (0.10, 0.20)

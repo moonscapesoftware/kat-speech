@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from calset import catalogue as c
-from calset import test_table as tt
+from kat_speech import catalogue as c
+from kat_speech import test_table as tt
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 

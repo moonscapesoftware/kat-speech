@@ -19,7 +19,7 @@ CC BY 4.0. Input: wav48_silence_trimmed/p226/p226_016_mic1.flac from VCTK-Corpus
 SHA-256 pinned below (the clip MARE's suite used; verified byte-identical to the corpus file on
 2026-12-01). Changes: silence appended; nothing else.
 
-  python -m calset.human.vctk <p226_016_mic1.flac> <dest>
+  python -m kat_speech.human.vctk <p226_016_mic1.flac> <dest>
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 import soundfile as sf
 
-from calset.build import write_wav
+from kat_speech.build import write_wav
 
 SOURCE = {
     "utterance": "p226_016", "microphone": "mic1", "corpus": "CSTR VCTK Corpus 0.92",

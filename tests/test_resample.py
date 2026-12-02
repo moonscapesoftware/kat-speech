@@ -6,9 +6,9 @@ import shutil
 import pytest
 import soundfile as sf
 
-from calset import build as b
-from calset import catalogue as c
-from calset import resample as rs
+from kat_speech import build as b
+from kat_speech import catalogue as c
+from kat_speech import resample as rs
 
 HAVE_FFMPEG = shutil.which("ffmpeg") is not None
 

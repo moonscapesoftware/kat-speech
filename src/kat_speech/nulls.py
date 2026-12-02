@@ -11,7 +11,7 @@ from typing import Dict, Tuple
 
 import numpy as np
 
-from calset import perturbation as p
+from kat_speech import perturbation as p
 
 VOICE_MEASURES = ["pitch", "jitter", "shimmer", "hnr", "cpps", "formants"]
 

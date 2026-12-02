@@ -4,7 +4,7 @@ One property family: a periodic glottal pulse train whose period (jitter) or pul
 (shimmer) is perturbed by a seeded random draw, optionally passed through fixed resonators.
 
 Cleanup step 1: the maths is copied from the frozen legacy generators
-(`calset._legacy.generators`: pulse_times, pulse_indices, resonant_filter,
+(`kat_speech._legacy.generators`: pulse_times, pulse_indices, resonant_filter,
 synth_vowel_with_jitter, vowel_truth, synth_vowel_with_shimmer) so that every signal is
 bit-identical to the old set. tests/test_perturbation_equivalence.py enforces that.
 Truth fixes (realised shimmer, per-tool definitions, pulse sidecars) are a separate,

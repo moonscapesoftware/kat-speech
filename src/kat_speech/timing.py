@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple  # noqa: F401  (used in copied annotations)
 
 import numpy as np
 
-# moved verbatim from calset._legacy.generators L829 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L829 (function body unchanged)
 def pause_truth(speech, pauses):
     total = sum(speech) + sum(pauses)
     ms = np.array(pauses) * 1000.0
@@ -25,12 +25,12 @@ def pause_truth(speech, pauses):
     }
 
 
-# moved verbatim from calset._legacy.generators L825 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L825 (function body unchanged)
 def nviv_truth(d):
     return {"durations_s": d, "expected_nviv": compute_expected_nviv(d)}
 
 
-# moved verbatim from calset._legacy.generators L485 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L485 (function body unchanged)
 def compute_expected_nviv(durations):
     n = len(durations)
     if n < 2:
@@ -44,7 +44,7 @@ def compute_expected_nviv(durations):
     return 100.0 * pvi_sum / (n - 1)
 
 
-# moved verbatim from calset._legacy.generators L467 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L467 (function body unchanged)
 def synth_intensity_pulses(durations, sr, base_freq=150.0, seed=42):
     n_total = int(sum(durations) * sr) + int(0.3 * sr)
     sig = np.zeros(n_total)
@@ -62,7 +62,7 @@ def synth_intensity_pulses(durations, sr, base_freq=150.0, seed=42):
     return sig.astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L539 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L539 (function body unchanged)
 def synth_pause_pattern(speech_durs, pause_durs, sr, f0=120.0, seed=42):
     def make_vowel(dur, sr):
         n = int(dur * sr)
@@ -89,7 +89,7 @@ def synth_pause_pattern(speech_durs, pause_durs, sr, f0=120.0, seed=42):
     return sig.astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L566 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L566 (function body unchanged)
 def make_vowel_ihr(dur, sr, f0=120.0):
     n = int(dur * sr)
     t = 0.0
@@ -106,7 +106,7 @@ def make_vowel_ihr(dur, sr, f0=120.0):
     return np.convolve(sig, pulse_shape, mode="same")[:n]
 
 
-# moved verbatim from calset._legacy.generators L583 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L583 (function body unchanged)
 def make_pause_hf_ihr(dur, sr, amplitude, seed=1):
     rng = np.random.default_rng(seed)
     n = int(dur * sr)
@@ -121,7 +121,7 @@ def make_pause_hf_ihr(dur, sr, amplitude, seed=1):
     return noise
 
 
-# moved verbatim from calset._legacy.generators L598 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L598 (function body unchanged)
 def synth_breath_pattern_ihr(speech_durs, pause_durs, sr, breath_amplitude=0.0, seed=42):
     segments = []
     for i, sd in enumerate(speech_durs):

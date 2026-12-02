@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from calset import formants as fm
-from calset import pitch
+from kat_speech import formants as fm
+from kat_speech import pitch
 
 
 def test_contour_formulas():

@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple  # noqa: F401  (used in copied annotations)
 
 import numpy as np
 
-# moved verbatim from calset._legacy.generators L127 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L127 (function body unchanged)
 def synth_bandlimited_noise(
     cutoff_hz: float,
     duration: float,
@@ -43,7 +43,7 @@ def synth_bandlimited_noise(
     return sig.astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L183 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L183 (function body unchanged)
 def make_bandlimited_noise(
     cutoff_hz: float, duration: float, sr: int, kind: str = "white", seed: int = 42
 ) -> Tuple[np.ndarray, Dict]:
@@ -60,7 +60,7 @@ def make_bandlimited_noise(
     return sig, truth
 
 
-# moved verbatim from calset._legacy.generators L369 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L369 (function body unchanged)
 def synth_two_band(low_frac, sr, duration=2.0, seed=2, hi_cap=3600):
     rng = np.random.default_rng(seed)
     n = int(duration * sr)
@@ -82,7 +82,7 @@ def synth_two_band(low_frac, sr, duration=2.0, seed=2, hi_cap=3600):
     return sig.astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L391 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L391 (function body unchanged)
 def synth_two_band_alias(alias_frac, sr, duration=1.0, seed=42):
     rng = np.random.default_rng(seed)
     n = int(duration * sr)
@@ -104,17 +104,17 @@ def synth_two_band_alias(alias_frac, sr, duration=1.0, seed=42):
     return sig.astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L753 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L753 (function body unchanged)
 def tone_32ms(freq_hz: float, sr: int) -> np.ndarray:  # Test 7, L614
     return np.sin(2 * np.pi * freq_hz * np.arange(int(sr * 0.032)) / sr).astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L757 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L757 (function body unchanged)
 def white_32ms(sr: int, seed: int = 99) -> np.ndarray:  # Test 7, L622-623
     return np.random.default_rng(seed).normal(0, 1, int(sr * 0.032)).astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L765 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L765 (function body unchanged)
 def white_1s(sr: int, seed: int = 77) -> np.ndarray:  # Test 8, L643-644
     return np.random.default_rng(seed).normal(0, 1, sr).astype(np.float32)
 

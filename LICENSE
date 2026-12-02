@@ -23,14 +23,14 @@ SOFTWARE.
 -------------------------------------------------------------------------------
 Scope (what this file covers and what it does not)
 
-- Code: everything in this repository is MIT (above) EXCEPT src/calset/klattgrid.py,
+- Code: everything in this repository is MIT (above) EXCEPT src/kat_speech/klattgrid.py,
   which is GPL-3.0-or-later (full text: LICENSES/GPL-3.0-or-later.txt). It is the only
   module that calls Praat, through Parselmouth (GPL-3.0-or-later). The MIT modules import
   it only when a KlattGrid signal is rendered and run without it otherwise.
 - Dependencies are declared, not bundled: users install their own copies of NumPy, SciPy,
   soundfile, librosa, Parselmouth and ffmpeg under those projects' own licences.
 - Audio and metadata produced by the generators (the calibration set): CC BY 4.0
-  (LICENSES/CC-BY-4.0.txt). Credit: "calset calibration set, Moonscape Software".
+  (LICENSES/CC-BY-4.0.txt). Credit: "KAT-Speech calibration set, Moonscape Software".
 - Human-tier folders carry their own terms and a LICENCE.txt inside each folder:
   PTDB-TUG subset ODbL 1.0; VCTK clip CC BY 4.0 (University of Edinburgh, CSTR);
   Hillenbrand et al. (1995) is not redistributed (fetch script only).

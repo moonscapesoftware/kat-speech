@@ -1,8 +1,8 @@
 # Rules of engagement for AI agents
 
-1. `src/calset/_legacy/` is frozen. Never edit, reformat or lint-fix it. It is the
+1. `src/kat_speech/_legacy/` is frozen. Never edit, reformat or lint-fix it. It is the
    reference that proves new code reproduces calset_2026-09-26_v1.
-2. New generators go in new, property-named modules under `src/calset/` (pitch, perturbation,
+2. New generators go in new, property-named modules under `src/kat_speech/` (pitch, perturbation,
    formants, timing, spectrum, channel, nulls). One property family per module.
 3. Before changing what any kept signal outputs, prove the old output is reproduced
    (signal hash and truth record), commit that, then make the change as a separate commit
@@ -13,7 +13,7 @@
    differs, truth under that definition is built from the tool's source code.
 6. Audio never enters git. Do not add new dependencies without the custodian's approval.
 7. Custodian working files live in `_CUSTODIAN/` (gitignored).
-8. Licence boundary: only `src/calset/klattgrid.py` (GPL-3.0-or-later) may import Parselmouth or
+8. Licence boundary: only `src/kat_speech/klattgrid.py` (GPL-3.0-or-later) may import Parselmouth or
    call Praat. Every other module is MIT and must import klattgrid lazily, inside the function
    that renders, so it runs with Parselmouth absent. tests/test_licensing.py enforces this.
 9. Human recordings are references, never truth. They are never committed; only checksum lists

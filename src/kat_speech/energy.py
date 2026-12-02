@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple  # noqa: F401  (used in copied annotations)
 
 import numpy as np
 
-# moved verbatim from calset._legacy.generators L611 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L611 (function body unchanged)
 def synth_smooth_tone_teo(freq, duration, sr):
     n = int(duration * sr)
     t = np.arange(n) / sr
@@ -20,7 +20,7 @@ def synth_smooth_tone_teo(freq, duration, sr):
     return (sig * 0.7).astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L619 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L619 (function body unchanged)
 def synth_turbulent_noise_teo(band_lo, band_hi, duration, sr, seed=42):
     rng = np.random.default_rng(seed)
     n = int(duration * sr)
@@ -33,7 +33,7 @@ def synth_turbulent_noise_teo(band_lo, band_hi, duration, sr, seed=42):
     return sig.astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L684 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L684 (function body unchanged)
 def synth_silent_frame_pattern(duration, sr, consistent_floor, floor_amplitude=0.001, seed=42):
     rng = np.random.default_rng(seed)
     n = int(duration * sr)

@@ -17,13 +17,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from calset import coupling as cp
-from calset import energy as en
-from calset import formant_steps as fs
-from calset import periodicity as pe
-from calset import room as rm
-from calset import spectrum as spc
-from calset import timing as tm
+from kat_speech import coupling as cp
+from kat_speech import energy as en
+from kat_speech import formant_steps as fs
+from kat_speech import periodicity as pe
+from kat_speech import room as rm
+from kat_speech import spectrum as spc
+from kat_speech import timing as tm
 
 CPPS_FORMANTS = [(700, 80), (1220, 90), (2600, 100)]
 

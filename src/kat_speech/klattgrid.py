@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 Christopher Kleingertner (Moonscape Software)
-"""Praat KlattGrid rendering: the only calset code that calls Praat (through Parselmouth).
+"""Praat KlattGrid rendering: the only KAT-Speech code that calls Praat (through Parselmouth).
 
 Licensed GPL-3.0-or-later because it drives Praat, which Parselmouth (GPL-3.0-or-later)
-exposes; the rest of calset is MIT and runs without this module (see LICENSE). Parselmouth
+exposes; the rest of KAT-Speech is MIT and runs without this module (see LICENSE). Parselmouth
 is a user-installed requirement and is never bundled.
 
-Moved verbatim from calset.formants on 2026-12-01; tests/test_formants_equivalence.py
+Moved verbatim from kat_speech.formants on 2026-12-01; tests/test_formants_equivalence.py
 checks the renders stay bit-identical to the frozen legacy generator.
 """
 

@@ -6,8 +6,8 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from calset import catalogue as c
-from calset import perturbation_truth as t
+from kat_speech import catalogue as c
+from kat_speech import perturbation_truth as t
 
 SPECS = list(c.perturbation_specs())
 

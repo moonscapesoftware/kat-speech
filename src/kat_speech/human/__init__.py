@@ -1,6 +1,6 @@
 """Human recordings: references, never truth.
 
-Everything else in calset is synthetic and its truth comes from construction. Human speech
+Everything else in KAT-Speech is synthetic and its truth comes from construction. Human speech
 has no construction truth; the values here are references measured by someone else (a
 laryngograph pitch track, hand-checked LPC formants) and are labelled "reference" in every
 record. Each source keeps its own licence, separate from the synthetic set:

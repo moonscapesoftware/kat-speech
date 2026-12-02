@@ -1,6 +1,6 @@
-# Datacard: calset, a known-answer calibration set for speech measurement tools
+# Datacard: KAT-Speech, known-answer tests for speech measurement tools
 
-Working name `calset` (public name undecided). Moonscape Software, 2026. Status: built locally,
+Python package `kat-speech` (import `kat_speech`). Moonscape Software, 2026. Status: built locally,
 not yet published.
 
 ## What it is for
@@ -43,8 +43,8 @@ written twice, as 32-bit float and as 16-bit PCM holding the same values.
 ## How it was made
 
 - **Generators:** pure Python functions with explicit sample rates and fixed seeds. Two voice
-  engines: Praat's KlattGrid (through Parselmouth; `calset.klattgrid`) and an LF-source model
-  with Klatt cascade resonators written in NumPy (`calset.lf`, Fant 1995 read in source).
+  engines: Praat's KlattGrid (through Parselmouth; `kat_speech.klattgrid`) and an LF-source model
+  with Klatt cascade resonators written in NumPy (`kat_speech.lf`, Fant 1995 read in source).
 - **Reproducibility:** a build is byte-identical when rerun with the pinned library versions;
   sets are immutable once written. Kept legacy signals are proven bit-identical to the 2026-09-26
   MARE set before any truth was corrected, and every correction is a separate, recorded change.
@@ -82,12 +82,12 @@ new recordings and identifies speakers only by the corpus codes.
 
 ## Distribution and maintenance
 
-- **Licences:** generated audio and metadata CC BY 4.0; code MIT, except `calset.klattgrid`
+- **Licences:** generated audio and metadata CC BY 4.0; code MIT, except `kat_speech.klattgrid`
   (GPL-3.0-or-later). Human folders keep their own terms. See `LICENSE`.
 - **Dependencies** are declared, not bundled: NumPy, SciPy, soundfile, librosa, Parselmouth,
   ffmpeg.
 - **Versioning:** a published set is never changed. Corrections produce a new set id and are
   listed in `docs/PROVENANCE.md`.
 - **Contact:** Moonscape Software (moonscapesoftware.ca).
-- **Cite:** Kleingertner, C. (2026). calset: a known-answer calibration set for speech
+- **Cite:** Kleingertner, C. (2026). KAT-Speech: known-answer tests for speech
   measurement tools. Moonscape Software. (Citation to be completed with the archive DOI.)

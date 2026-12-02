@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from calset._legacy.catalogue import RATES, jsonable, signals_at
+from kat_speech._legacy.catalogue import RATES, jsonable, signals_at
 
 DEFAULT = Path(
     r"C:\Alexandria\training\Datasets\mare_calibration_sets\calset_2026-09-26_v1\manifest.jsonl"

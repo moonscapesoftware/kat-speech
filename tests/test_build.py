@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from calset import build as b
-from calset import catalogue as c
+from kat_speech import build as b
+from kat_speech import catalogue as c
 
 
 def _sample_specs():

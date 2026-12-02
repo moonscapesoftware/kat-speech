@@ -12,7 +12,7 @@ natively at the requested rate. Two vowel sets:
 
 Rendering ("To Sound (special)..."): voicing on; flutter switched on but the flutter tier is
 empty, so none is applied (checked 2026-12-01: Praat jitter on the 120 Hz render 0.04 %, the
-point process's own measurement noise). Rendering lives in calset.klattgrid (GPL-3.0-or-later, the only module that calls Praat);
+point process's own measurement noise). Rendering lives in kat_speech.klattgrid (GPL-3.0-or-later, the only module that calls Praat);
 this module (MIT) holds the targets, truth and tolerances and imports it only to render.
 """
 
@@ -81,11 +81,11 @@ def render(
     f2_points: Optional[Sequence[Tuple[float, float]]] = None,
     zero_flutter: bool = False,
 ) -> np.ndarray:
-    """Render natively at `sr` with Praat's KlattGrid (calset.klattgrid, GPL-3.0-or-later).
+    """Render natively at `sr` with Praat's KlattGrid (kat_speech.klattgrid, GPL-3.0-or-later).
 
     Imported only when called, so the MIT-licensed modules load and run without Parselmouth.
     """
-    from calset import klattgrid
+    from kat_speech import klattgrid
 
     return klattgrid.render(v, sr, f0_points=f0_points, f2_points=f2_points, zero_flutter=zero_flutter)
 

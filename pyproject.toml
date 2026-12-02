@@ -3,14 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mare-calset"            # working name; the public name is undecided
+name = "kat-speech"            # public name KAT-Speech (decided 2026-12-02)
 version = "0.0.1"
-description = "Generators and documentation for a known-answer calibration set for speech measurement tools."
+description = "KAT-Speech: known-answer test signals, truth and pass rules for speech measurement tools."
 readme = "README.md"
 requires-python = ">=3.11"
-# Licence (decided 2026-12-01): code MIT, except src/calset/klattgrid.py GPL-3.0-or-later;
+# Licence (decided 2026-12-01): code MIT, except src/kat_speech/klattgrid.py GPL-3.0-or-later;
 # generated audio CC BY 4.0. See LICENSE.
-license = {text = "MIT AND GPL-3.0-or-later (src/calset/klattgrid.py); audio CC BY 4.0"}
+license = {text = "MIT AND GPL-3.0-or-later (src/kat_speech/klattgrid.py); audio CC BY 4.0"}
 # Dependencies are declared, not vendored: users install their own copies.
 # Pinned to the versions that built calset_2026-09-26_v1 (its manifest_header.json),
 # because bit-exact reproduction depends on them.
@@ -29,8 +29,8 @@ test = ["pytest>=8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-calset = ["*.toml"]
-"calset.human" = ["*.csv"]  # checksum lists only; no human audio is packaged
+kat_speech = ["*.toml"]
+"kat_speech.human" = ["*.csv"]  # checksum lists only; no human audio is packaged
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

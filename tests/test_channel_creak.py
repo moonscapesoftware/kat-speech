@@ -8,10 +8,10 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from calset import build as b
-from calset import catalogue as c
-from calset import channel as ch
-from calset import creak as ck
+from kat_speech import build as b
+from kat_speech import catalogue as c
+from kat_speech import channel as ch
+from kat_speech import creak as ck
 
 with warnings.catch_warnings():
     warnings.simplefilter("ignore", DeprecationWarning)

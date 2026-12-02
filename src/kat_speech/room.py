@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple  # noqa: F401  (used in copied annotations)
 
 import numpy as np
 
-# moved verbatim from calset._legacy.generators L661 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L661 (function body unchanged)
 def synth_decay_tail_drr(lf_decay_rate, hf_decay_rate, duration, sr, seed):
     rng = np.random.default_rng(seed)
     n = int(duration * sr)

@@ -38,7 +38,7 @@ import numpy as np
 from scipy.optimize import brentq
 from scipy.signal import lfilter
 
-from calset import formants as fm
+from kat_speech import formants as fm
 
 PEAK = 0.7
 RD_LEVELS = (0.3, 0.6, 1.0, 1.7, 2.7)  # pressed .. modal .. breathy; Fant (1995) Fig. 2 normal range

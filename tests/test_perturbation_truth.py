@@ -7,8 +7,8 @@ live in _CUSTODIAN/verify_truth_port.py; results are recorded in docs/PROVENANCE
 import numpy as np
 import pytest
 
-from calset import perturbation as p
-from calset import perturbation_truth as t
+from kat_speech import perturbation as p
+from kat_speech import perturbation_truth as t
 
 
 def _exact_train(sr, period, n_pulses, amps=None):

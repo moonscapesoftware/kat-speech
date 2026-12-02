@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from calset.human import hillenbrand as hb
-from calset.human import ptdb
+from kat_speech.human import hillenbrand as hb
+from kat_speech.human import ptdb
 
 PTDB_ROOT = Path(os.environ.get("CALSET_PTDB", r"D:\Dataset Archive\Reference_Corpora\ptdb_tug\SPEECH DATA"))
 H95_ZIP = Path(os.environ.get("CALSET_H95_ZIP", r"D:\Dataset Archive\Reference_Corpora\hillenbrand_1995"
@@ -66,7 +66,7 @@ VCTK_CLIP = Path(os.environ.get("CALSET_VCTK_CLIP", Path(__file__).resolve().par
 
 def test_vctk_padding_maths():
     import numpy as np
-    from calset.human import vctk
+    from kat_speech.human import vctk
     y = np.ones(48000 * 2)
     v = {name: (sig, truth) for name, sig, truth in vctk.variants(y, 48000)}
     assert set(v) == {"orig", "pad1s_zeros", "pad1s_floor_m60dbfs", "pad3s_zeros", "pad3s_floor_m60dbfs"}
@@ -79,7 +79,7 @@ def test_vctk_padding_maths():
 
 @pytest.mark.skipif(not VCTK_CLIP.exists(), reason="VCTK p226_016 clip not available locally")
 def test_vctk_build_pinned_and_reproducible(tmp_path):
-    from calset.human import vctk
+    from kat_speech.human import vctk
     a = vctk.build(VCTK_CLIP, tmp_path / "a")
     b = vctk.build(VCTK_CLIP, tmp_path / "b")
     ra = (a / "manifest.jsonl").read_text(encoding="utf-8")

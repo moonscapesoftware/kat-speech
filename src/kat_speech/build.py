@@ -1,6 +1,6 @@
 """Write a calibration set to disk: audio, pulse sidecars, manifest and header.
 
-The only module that touches the filesystem. Signals and truth come from `calset.catalogue`.
+The only module that touches the filesystem. Signals and truth come from `kat_speech.catalogue`.
 A set is immutable: building into an existing folder is refused, so a published set can
 never be silently overwritten.
 
@@ -16,7 +16,7 @@ Layout under <out>/<set_id>/:
 Paths in the manifest are relative to the set folder; no user names or absolute paths are
 recorded (spec Part 1, fix 7).
 
-Usage: py -3.11 -m calset.build --out <folder> --set-id <id> [--group <group> ...] [--ffmpeg [PATH]]
+Usage: py -3.11 -m kat_speech.build --out <folder> --set-id <id> [--group <group> ...] [--ffmpeg [PATH]]
 """
 
 from __future__ import annotations
@@ -35,11 +35,11 @@ import numpy as np
 import soundfile as sf
 from scipy.io import wavfile
 
-from calset import __version__
-from calset import catalogue as c
-from calset import resample as rs
-from calset.perturbation import PulseTrain
-from calset import perturbation_truth as t
+from kat_speech import __version__
+from kat_speech import catalogue as c
+from kat_speech import resample as rs
+from kat_speech.perturbation import PulseTrain
+from kat_speech import perturbation_truth as t
 
 BIT_DEPTHS = (("32bitfloat", "FLOAT"), ("16bit", "PCM_16"))
 LIBRARIES = ("numpy", "scipy", "soundfile", "praat-parselmouth", "librosa")
@@ -94,7 +94,7 @@ def write_sidecar(path: Path, rows: List[dict]) -> None:
 
 def write_set(specs: Iterable[c.SignalSpec], out: Path, set_id: str, ffmpeg: Optional[str] = None) -> Path:
     """Write the native set; with `ffmpeg` (a path, or "" for ffmpeg on PATH), also the resampled
-    companion set (calset.resample)."""
+    companion set (kat_speech.resample)."""
     exe = rs.find_ffmpeg(ffmpeg) if ffmpeg is not None else None
     root = Path(out) / set_id
     if root.exists():
@@ -170,7 +170,7 @@ def write_set(specs: Iterable[c.SignalSpec], out: Path, set_id: str, ffmpeg: Opt
     header = {
         "set_id": set_id,
         "created_utc": created,
-        "package": {"name": "mare-calset", "version": __version__},
+        "package": {"name": "kat-speech", "version": __version__},
         "python": platform.python_version(),
         "libraries": {lib: version(lib) for lib in LIBRARIES},
         "counts": {"signals": n_signals, "audio_files": n_files + n_resampled, "not_constructible": n_not_built,

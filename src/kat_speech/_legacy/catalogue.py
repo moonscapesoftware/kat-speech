@@ -10,7 +10,7 @@ from typing import Iterator, Tuple
 
 import numpy as np
 
-from calset._legacy import generators as g
+from kat_speech._legacy import generators as g
 
 RATES = (8000, 16000, 22050, 44100, 48000)
 

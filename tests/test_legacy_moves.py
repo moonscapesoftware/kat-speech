@@ -5,10 +5,10 @@ legacy generator could not build it."""
 import numpy as np
 import pytest
 
-from calset import catalogue as c
-from calset import legacy_catalogue as lc
-from calset import perturbation as p
-from calset._legacy import generators as g
+from kat_speech import catalogue as c
+from kat_speech import legacy_catalogue as lc
+from kat_speech import perturbation as p
+from kat_speech._legacy import generators as g
 
 RATES = c.RATES
 SPECS = list(c.legacy_suite_specs())

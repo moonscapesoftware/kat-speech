@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from calset import formants as f
+from kat_speech import formants as f
 
 
 def test_twelve_hillenbrand_vowels_with_ordered_formants():

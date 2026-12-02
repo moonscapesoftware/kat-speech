@@ -7,7 +7,7 @@ Same text across all speakers, so a tool can be compared across voices on identi
 The .f0 reference is RAPT (ESPS method in WaveSurfer) run on the high-pass filtered
 laryngograph signal, 32 ms window, 10 ms hop; columns: pitch (Hz), voicing probability,
 local RMS, peak normalised cross-correlation (PTDB-TUG report, section 7.2). It is a
-reference, not construction truth. Role in calset: report_only.
+reference, not construction truth. Role in KAT-Speech: report_only.
 
 Licence: the subset is a derivative of a database under the Open Database License 1.0, so it
 is offered under ODbL 1.0 (contents under the Database Contents License 1.0), in its own
@@ -15,7 +15,7 @@ folder, separate from the synthetic set. Citation required:
   Pirker, Wohlmayr, Petrik & Pernkopf (2011), A Pitch Tracking Corpus with Evaluation on
   Multipitch Tracking Scenario, Interspeech 2011, 1509-1512.
 
-  python -m calset.human.ptdb <PTDB "SPEECH DATA" folder> <dest>
+  python -m kat_speech.human.ptdb <PTDB "SPEECH DATA" folder> <dest>
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ Source: https://www.spsc.tugraz.at/databases-and-tools/ptdb-tug-pitch-tracking-d
 
 
 def subset_files() -> List[Dict[str, str]]:
-    text = files("calset.human").joinpath("ptdb_subset_files.csv").read_text(encoding="utf-8")
+    text = files("kat_speech.human").joinpath("ptdb_subset_files.csv").read_text(encoding="utf-8")
     return list(csv.DictReader(io.StringIO(text)))
 
 

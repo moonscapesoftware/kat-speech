@@ -7,12 +7,12 @@ from importlib.resources import files
 import numpy as np
 import pytest
 
-from calset import catalogue as c
-from calset import tolerances as t
+from kat_speech import catalogue as c
+from kat_speech import tolerances as t
 
 
 def _register():
-    return tomllib.loads(files("calset").joinpath("release_tolerances_v1.toml").read_text(encoding="utf-8"))
+    return tomllib.loads(files("kat_speech").joinpath("release_tolerances_v1.toml").read_text(encoding="utf-8"))
 
 
 def test_every_judged_group_has_a_register_entry():
@@ -32,7 +32,7 @@ def test_slope_tolerance_numbers_and_scaling():
 
 def test_slope_bound_holds_on_the_actual_pulse_glides():
     """Fit the slope on the TRUE per-period F0 of each glide: it must lie within the bound."""
-    from calset import pitch
+    from kat_speech import pitch
     for sr in c.RATES:
         for a, b, d in pitch.GLIDES:
             tr = pitch.glide_pulses(a, b, d, sr)

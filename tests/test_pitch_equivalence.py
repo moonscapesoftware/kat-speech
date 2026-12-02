@@ -5,9 +5,9 @@ script by _CUSTODIAN/verify_pitch_port.py; see docs/PROVENANCE.md.)"""
 import numpy as np
 import pytest
 
-from calset import perturbation as p
-from calset import pitch
-from calset._legacy import generators as g
+from kat_speech import perturbation as p
+from kat_speech import pitch
+from kat_speech._legacy import generators as g
 
 RATES = (8000, 16000, 22050, 44100, 48000)
 

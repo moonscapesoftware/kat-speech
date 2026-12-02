@@ -1,11 +1,11 @@
-"""Contract: calset.formants renders the legacy KlattGrid vowels bit for bit at every rate,
+"""Contract: kat_speech.formants renders the legacy KlattGrid vowels bit for bit at every rate,
 and records the same formant truth."""
 
 import numpy as np
 import pytest
 
-from calset import formants as f
-from calset._legacy import generators as g
+from kat_speech import formants as f
+from kat_speech._legacy import generators as g
 
 RATES = (8000, 16000, 22050, 44100, 48000)
 
@@ -23,5 +23,5 @@ def test_legacy_vowels_identical(sr, name):
 
 
 def test_render_settings_match_legacy():
-    from calset import klattgrid
+    from kat_speech import klattgrid
     assert klattgrid.RENDER == g.KLATT_SPECIAL

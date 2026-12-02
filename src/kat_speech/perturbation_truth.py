@@ -17,7 +17,7 @@ from typing import Dict, List
 
 import numpy as np
 
-from calset.perturbation import PULSE_DECAY_S, PULSE_LENGTH_S, PulseTrain
+from kat_speech.perturbation import PULSE_DECAY_S, PULSE_LENGTH_S, PulseTrain
 
 DISVOICE_HOP_S = 0.02  # RAPT frame step and DisVoice frame hop
 DISVOICE_FRAME_S = 0.04  # DisVoice shimmer frame length

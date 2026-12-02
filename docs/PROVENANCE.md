@@ -2,7 +2,7 @@
 
 ## Frozen legacy generators
 
-`src/calset/_legacy/generators.py` is a byte-for-byte copy, made 2026-12-01, of:
+`src/kat_speech/_legacy/generators.py` is a byte-for-byte copy, made 2026-12-01, of:
 
 | | |
 | --- | --- |
@@ -12,7 +12,7 @@
 | mare-pipeline HEAD at copy time | e23ff33443e96896ff9ca0fec60f9d50cb98dc81 |
 | SHA-256 (source and copy) | 347d365017766d65dfa580d2296e0993f0440d82b6b4ce92eaad8e31717e5daa |
 
-`src/calset/_legacy/catalogue.py` copies `signals_at` and `jsonable` from
+`src/kat_speech/_legacy/catalogue.py` copies `signals_at` and `jsonable` from
 `tools/calibration/build_asset_sets.py` with only the import changed.
 
 ## Reference set
@@ -29,14 +29,16 @@ in the MoonScape Software project under `claude/calset_release/`.
 ## Open items
 
 - Licence decided 2026-12-01 (Chris): generated audio and metadata CC BY 4.0; code MIT, except
-  src/calset/klattgrid.py, GPL-3.0-or-later. Praat rendering was moved verbatim out of
+  src/kat_speech/klattgrid.py, GPL-3.0-or-later. Praat rendering was moved verbatim out of
   formants.py into klattgrid.py so the GPL boundary is one file; tests/test_licensing.py checks
   that it is the only module importing Parselmouth and that the non-Praat groups build with
   Parselmouth blocked. GPL text in LICENSES/ is the copy shipped with praat-parselmouth 0.4.7
   (gnu.org was unreachable from the build machine); CC BY 4.0 legal code from creativecommons.org.
-- Public name undecided; `calset` is a working name.
+- Public name decided 2026-12-02 (Chris): KAT-Speech (known-answer tests, after the
+  cryptographic KAT convention). Package `kat-speech`, import `kat_speech`; PyPI, GitHub and
+  Zenodo checked the same day with no clash. Earlier set ids keep their kat_speech_ names.
 
-## Perturbation truth (calset.perturbation_truth), checked 2026-12-01
+## Perturbation truth (kat_speech.perturbation_truth), checked 2026-12-01
 
 Each definition was derived from the tool's source code in the cross-tool bench audits
 (cross_tool_bench/fair_jitter and fair_shimmer; validation dictionary 4.12-4.15). The port
@@ -60,7 +62,7 @@ should report it as such.
 `dc_fraction` is computed from the shaped pulses exactly as rendered; the audit's simpler
 estimate is about 0.4 % higher because the centred convolution clips the first pulse's shape.
 
-## Formants (calset.formants), added 2026-12-01
+## Formants (kat_speech.formants), added 2026-12-01
 
 - Legacy KlattGrid vowels (schwa-, open-, close-like) render bit-identically to the frozen
   generator at all five rates (tests/test_formants_equivalence.py).
@@ -75,13 +77,13 @@ estimate is about 0.4 % higher because the centred convolution clips the first p
 - Formants at or above 90 % of Nyquist are flagged `in_band: false` in truth rather than
   removed: at 8 kHz, F4 for 11 of 15 vowels and F3 for the children's /i/.
 
-## Pitch family (calset.pitch) and F2 movement, added 2026-12-01
+## Pitch family (kat_speech.pitch) and F2 movement, added 2026-12-01
 
 - KlattGrid contour voices (steady 120, glide 100-160, vibrato 140/10/1.5 and 220/15/2) and the
   three F2-movement voices are rendered with the same tier formulas as the frozen validation
   dictionary 4.68 script (mare-pipeline/_custodian/pitch_f2_kat.py, sha256 3211a510..., hash
   re-checked 2026-12-01). `_CUSTODIAN/verify_pitch_port.py` loads that script and compares its
-  renders with calset at 16 kHz: 7 of 7 identical, sample for sample.
+  renders with KAT-Speech at 16 kHz: 7 of 7 identical, sample for sample.
 - Pulse glides (legacy t18) and steady pulse voices (legacy t19) are bit-identical to the frozen
   generator at all five rates (tests/test_pitch_equivalence.py).
 
@@ -142,14 +144,14 @@ tests/test_legacy_moves.py:
 
 Human recordings are references, never truth, and carry their own licences, kept apart from the synthetic set. No human audio is stored in the repository; only checksum lists are.
 
-- PTDB-TUG subset (calset.human.ptdb): all 20 speakers x TIMIT sa1 and sa2 = 40 utterances, microphone + laryngograph (48 kHz) + RAPT reference .f0 (32 ms window, 10 ms hop; columns from the PTDB-TUG report section 7.2). 120 files, 58.6 MB, byte-identical copies verified against ptdb_subset_files.csv. Licence: ODbL 1.0 / DbCL 1.0 (TU Graz SPSC page), so the subset is offered under ODbL in its own folder with LICENCE.txt. Role: report_only.
-- Hillenbrand et al. (1995) (calset.human.hillenbrand): not bundled. The GitHub host (santiagobarreda/hillenbrand_et_al_1995) states the recordings are hosted with permission from Jim Hillenbrand; the repository's MIT licence (Barreda 2024) does not license the recordings for redistribution by others. Ships a fetch script pinned to commit 6dd44de: the archive (21,748,822 bytes, sha256 25605485...) and all 1,668 tokens are verified before extraction. Download from the pinned URL checked byte-identical to the local copy on 2026-12-01.
+- PTDB-TUG subset (kat_speech.human.ptdb): all 20 speakers x TIMIT sa1 and sa2 = 40 utterances, microphone + laryngograph (48 kHz) + RAPT reference .f0 (32 ms window, 10 ms hop; columns from the PTDB-TUG report section 7.2). 120 files, 58.6 MB, byte-identical copies verified against ptdb_subset_files.csv. Licence: ODbL 1.0 / DbCL 1.0 (TU Graz SPSC page), so the subset is offered under ODbL in its own folder with LICENCE.txt. Role: report_only.
+- Hillenbrand et al. (1995) (kat_speech.human.hillenbrand): not bundled. The GitHub host (santiagobarreda/hillenbrand_et_al_1995) states the recordings are hosted with permission from Jim Hillenbrand; the repository's MIT licence (Barreda 2024) does not license the recordings for redistribution by others. Ships a fetch script pinned to commit 6dd44de: the archive (21,748,822 bytes, sha256 25605485...) and all 1,668 tokens are verified before extraction. Download from the pinned URL checked byte-identical to the local copy on 2026-12-01.
 - Excluded: CSTR FDA (no licence stated; internal use only). CMU ARCTIC packed releases (speech only, no laryngograph channel; adds nothing over the synthetic set).
-- VCTK speech plus silence (calset.human.vctk): p226_016 mic1 (48 kHz, 8.21 s) unchanged, plus 1 s and 3 s of appended zeros or seeded -60 dBFS noise; 5 files. Input is the clip MARE's suite Test 5 Part A used (mare-pipeline tests/real_audio_fixtures, PACC-T "clean" copy), SHA-256 4b3124fb... pinned. Rule r0 * T / (T + P) with tolerance hop / (T + P) (register speech_ratio_real). Licence CC BY 4.0 with attribution and a statement of changes in the folder. Verified 2026-12-01: byte-identical to wav48_silence_trimmed/p226/p226_016_mic1.flac inside VCTK-Corpus-0.92.zip (nested in D:\Dataset Archive\VCTK - COMPLETE.zip); transcript recorded in the source block.
+- VCTK speech plus silence (kat_speech.human.vctk): p226_016 mic1 (48 kHz, 8.21 s) unchanged, plus 1 s and 3 s of appended zeros or seeded -60 dBFS noise; 5 files. Input is the clip MARE's suite Test 5 Part A used (mare-pipeline tests/real_audio_fixtures, PACC-T "clean" copy), SHA-256 4b3124fb... pinned. Rule r0 * T / (T + P) with tolerance hop / (T + P) (register speech_ratio_real). Licence CC BY 4.0 with attribution and a statement of changes in the folder. Verified 2026-12-01: byte-identical to wav48_silence_trimmed/p226/p226_016_mic1.flac inside VCTK-Corpus-0.92.zip (nested in D:\Dataset Archive\VCTK - COMPLETE.zip); transcript recorded in the source block.
 
 ## Resampled companion set (added 2026-12-01)
 
-- calset.resample, built by `python -m calset.build ... --ffmpeg [PATH]`: from the native 16-bit files, 48 kHz -> 8 / 16 / 22.05 / 44.1 kHz and 16 kHz -> 44.1 / 48 kHz, as in calset_2026-09-26_v1.
+- kat_speech.resample, built by `python -m kat_speech.build ... --ffmpeg [PATH]`: from the native 16-bit files, 48 kHz -> 8 / 16 / 22.05 / 44.1 kHz and 16 kHz -> 44.1 / 48 kHz, as in calset_2026-09-26_v1.
 - Resampler: ffmpeg libswresample defaults (the PACC-T codec study's). Template adds -c:a pcm_s16le, bit-exact flags and -map_metadata -1, so files are byte-reproducible for one ffmpeg build. Checked 2026-12-01 (ffmpeg 8.1, libswresample 6.3.100): sample data identical to v1's plain template; only the WAV header differs (34 bytes of encoder metadata).
 - Truth of a resampled file = truth of its pre-resample source, marked truth_refers_to; a rate_note flags formants at or above 90 % of the new Nyquist (the native file at that rate is then the valid test).
 - ffmpeg is a user-installed requirement, not bundled; the header records its version and libswresample build.

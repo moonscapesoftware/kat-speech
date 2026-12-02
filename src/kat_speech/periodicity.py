@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple  # noqa: F401  (used in copied annotations)
 
 import numpy as np
 
-# moved verbatim from calset._legacy.generators L721 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L721 (function body unchanged)
 def synth_clean_vowel_cpps(f0, duration, sr, formants=None, seed=42):
     n = int(duration * sr)
     t = 0.0
@@ -41,7 +41,7 @@ def synth_clean_vowel_cpps(f0, duration, sr, formants=None, seed=42):
     return sig.astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L798 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L798 (function body unchanged)
 def cpps_noisy_series(
     clean: np.ndarray, levels=(0.05, 0.15, 0.3), seed: int = 2
 ) -> List[np.ndarray]:
@@ -55,7 +55,7 @@ def cpps_noisy_series(
     return out
 
 
-# moved verbatim from calset._legacy.generators L811 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L811 (function body unchanged)
 def cpps_pure_noise(sr: int, seed: int = 3) -> np.ndarray:  # Test 27, L1712-1713
     return (np.random.default_rng(seed).normal(0, 1, int(2.0 * sr)) * 0.5).astype(np.float32)
 

@@ -7,7 +7,7 @@ import ast
 import sys
 from pathlib import Path
 
-import calset._legacy.generators as gen
+import kat_speech._legacy.generators as gen
 
 ALLOWED_THIRD_PARTY = {"numpy", "scipy", "librosa", "parselmouth"}
 

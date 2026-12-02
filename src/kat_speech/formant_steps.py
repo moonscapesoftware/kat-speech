@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple  # noqa: F401  (used in copied annotations)
 
 import numpy as np
 
-# moved verbatim from calset._legacy.generators L632 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L632 (function body unchanged)
 def synth_vowel_velocity(f0, duration, sr, formants=None, seed=42):
     n = int(duration * sr)
     t = 0.0
@@ -41,7 +41,7 @@ def synth_vowel_velocity(f0, duration, sr, formants=None, seed=42):
     return sig.astype(np.float32)
 
 
-# moved verbatim from calset._legacy.generators L790 (function body unchanged)
+# moved verbatim from kat_speech._legacy.generators L790 (function body unchanged)
 def stepped_f1_velocity(sr: int) -> np.ndarray:  # Test 23, L1476-1479
     segs = [
         synth_vowel_velocity(120.0, 0.3, sr, formants=[(f1, 80), (1500, 100), (2500, 120)])

@@ -6,8 +6,8 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from calset import catalogue as c
-from calset import nulls as nl
+from kat_speech import catalogue as c
+from kat_speech import nulls as nl
 
 SPECS = list(c.null_specs()) + list(c.invariance_specs())
 

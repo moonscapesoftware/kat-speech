@@ -1,6 +1,6 @@
 # Release tolerance register v1 (2026-12-01).
 # Cites MARE tolerance register v2 (frozen 2026-09-30) by id for literature values and adds the
-# derived values written for the release (calset.tolerances). Register v2 is not modified.
+# derived values written for the release (kat_speech.tolerances). Register v2 is not modified.
 # basis: literature | literature_interpreted | derivation | ordering | null_rule | report_only
 # Every group with role "scored", "ordering" or "null" in the catalogue has an entry here.
 
@@ -39,7 +39,7 @@ source = "Monsen & Engebretson (1983); Kent & Vorperian (2018), read in source"
 
 [groups.pitch_pulse_glide]
 basis = "derivation"
-value = "3 eps / D, eps = 5e-4 F0max + F0max^2 / sr (calset.tolerances.slope_tolerance)"
+value = "3 eps / D, eps = 5e-4 F0max + F0max^2 / sr (kat_speech.tolerances.slope_tolerance)"
 note = "worst case: every frame off in the worst direction; pulse grid is int(t * sr)"
 
 [groups.pitch_pulse_steady]
@@ -184,4 +184,4 @@ basis = "derivation"
 value = "speech ratio on a padded clip = r0 * T / (T + P), r0 the tool's own reading on the original; tolerance hop / (T + P)"
 source = "derivation (spec Part 2, real speech plus silence): one analysis hop of the tool at the padding edge; replaces the unsourced suite value +/-0.05"
 tool_inputs = ["analysis hop (s)"]
-applies_to = "human tier, calset.human.vctk (VCTK p226_016 plus 1 s / 3 s of zeros or -60 dBFS floor)"
+applies_to = "human tier, kat_speech.human.vctk (VCTK p226_016 plus 1 s / 3 s of zeros or -60 dBFS floor)"

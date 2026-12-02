@@ -22,18 +22,18 @@ import numpy as np
 
 from dataclasses import replace
 
-from calset import channel as ch
-from calset import creak as ck
-from calset import formants as fm
-from calset import invariance as inv
-from calset import lf
-from calset import nulls as nl
-from calset import legacy_catalogue as lc
-from calset import spectrum as spc
-from calset import perturbation as p
-from calset import perturbation_truth as t
-from calset import pitch as pt
-from calset import tolerances as tol
+from kat_speech import channel as ch
+from kat_speech import creak as ck
+from kat_speech import formants as fm
+from kat_speech import invariance as inv
+from kat_speech import lf
+from kat_speech import nulls as nl
+from kat_speech import legacy_catalogue as lc
+from kat_speech import spectrum as spc
+from kat_speech import perturbation as p
+from kat_speech import perturbation_truth as t
+from kat_speech import pitch as pt
+from kat_speech import tolerances as tol
 
 RATES = (8000, 16000, 22050, 44100, 48000)
 SEEDS = tuple(range(1, 11))  # 10 seeds per stochastic cell
@@ -161,7 +161,7 @@ def formant_movement_specs() -> Iterator[SignalSpec]:
 # ------------------------------------------------------------------------------------- pitch
 def pitch_specs() -> Iterator[SignalSpec]:
     """KlattGrid contour voices, legacy pulse glides and steady pulse voices (all scored; the
-    pulse groups by derived tolerances, calset.tolerances)."""
+    pulse groups by derived tolerances, kat_speech.tolerances)."""
     for sr in RATES:
         for name, c in pt.CONTOURS.items():
             yield SignalSpec(
@@ -403,7 +403,7 @@ def truth_for(spec: SignalSpec, record) -> Dict:
         out["slope_hz_per_s"] = prm["slope_hz_per_s"]
         out["tolerance"] = {"slope_hz_per_s": tol.slope_tolerance(prm["f0_start"], prm["f0_end"],
                                                                    prm["duration"], spec.sr),
-                            "basis": "derivation (calset.tolerances.slope_tolerance)"}
+                            "basis": "derivation (kat_speech.tolerances.slope_tolerance)"}
     if spec.group == "creak_steady":
         out["f0_exact_hz"] = spec.params["f0_exact"]
         out["note"] = "a tracker whose pitch floor is above this F0 is expected to fail; that is the test"
@@ -412,5 +412,5 @@ def truth_for(spec: SignalSpec, record) -> Dict:
     if spec.group == "pitch_pulse_steady":
         out["duration_s"] = spec.params["duration"]
         out["tolerance"] = {"voiced_frames": "within voiced_frames_range(D, hop, window) for the tool's settings",
-                            "basis": "derivation (calset.tolerances.voiced_frames_range)"}
+                            "basis": "derivation (kat_speech.tolerances.voiced_frames_range)"}
     return out

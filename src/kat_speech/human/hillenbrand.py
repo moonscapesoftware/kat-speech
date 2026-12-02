@@ -5,8 +5,8 @@ commit; every byte is checked against the checksums in hillenbrand_files.csv (1,
 men 540, women 576, boys 324, girls 228; 16 kHz, 16-bit). The reference formants are read
 from the downloaded vowdata.dat, not redistributed here.
 
-  python -m calset.human.hillenbrand <dest>              download from GitHub, verify, extract
-  python -m calset.human.hillenbrand <dest> --zip FILE   use a local copy of h95-alldata.zip
+  python -m kat_speech.human.hillenbrand <dest>              download from GitHub, verify, extract
+  python -m kat_speech.human.hillenbrand <dest> --zip FILE   use a local copy of h95-alldata.zip
 
 Cite: Hillenbrand, Getty, Clark & Wheeler (1995), Acoustic characteristics of American English
 vowels, JASA 97(5), 3099-3111. Host: github.com/santiagobarreda/hillenbrand_et_al_1995,
@@ -33,7 +33,7 @@ SOURCE = {
 }
 GROUP_DIRS = {"men.zip": "men", "women.zip": "women", "kids.zip": "kids"}
 DATA_FILES = ("vowdata.dat", "bigdata.dat", "timedata.dat", "iddata.dat", "misid.dat", "readme.txt")
-POINTER = """Hillenbrand et al. (1995) vowels, fetched by calset.human.hillenbrand.
+POINTER = """Hillenbrand et al. (1995) vowels, fetched by kat_speech.human.hillenbrand.
 Source: {url}
 Not redistributed by this release. The recordings are hosted with permission from Jim
 Hillenbrand; ask the authors before passing them on.
@@ -43,7 +43,7 @@ Reference formants (vowdata.dat) are LPC-derived with hand correction: a referen
 
 
 def expected_files() -> List[Dict[str, str]]:
-    text = files("calset.human").joinpath("hillenbrand_files.csv").read_text(encoding="utf-8")
+    text = files("kat_speech.human").joinpath("hillenbrand_files.csv").read_text(encoding="utf-8")
     return list(csv.DictReader(io.StringIO(text)))
 
 

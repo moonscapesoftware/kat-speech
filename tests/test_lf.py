@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from calset import catalogue as c
-from calset import formants as fm
-from calset import lf
+from kat_speech import catalogue as c
+from kat_speech import formants as fm
+from kat_speech import lf
 
 
 @pytest.mark.parametrize("rd", lf.RD_LEVELS)

@@ -1,4 +1,4 @@
-"""Contract: calset.perturbation reproduces the legacy pulse-train signals bit for bit.
+"""Contract: kat_speech.perturbation reproduces the legacy pulse-train signals bit for bit.
 
 Covers every rate of the set, the jitter and shimmer levels and seeds used by the calibration
 suite and the cross-tool fair re-runs, with and without the legacy resonators.
@@ -7,8 +7,8 @@ suite and the cross-tool fair re-runs, with and without the legacy resonators.
 import numpy as np
 import pytest
 
-from calset import perturbation as p
-from calset._legacy import generators as g
+from kat_speech import perturbation as p
+from kat_speech._legacy import generators as g
 
 RATES = (8000, 16000, 22050, 44100, 48000)
 LEVELS = (0.0, 0.005, 0.02, 0.05)

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "src" / "calset"
+SRC = ROOT / "src" / "kat_speech"
 
 
 def _imports(path: Path) -> set:
@@ -43,7 +43,7 @@ def test_licence_files_present():
 def test_non_praat_groups_build_with_parselmouth_blocked(monkeypatch):
     monkeypatch.setitem(sys.modules, "parselmouth", None)
     monkeypatch.setitem(sys.modules, "parselmouth.praat", None)
-    from calset import catalogue as c
+    from kat_speech import catalogue as c
     for s in c.all_specs():
         if s.group in ("jitter_pulses", "lf_formants", "creak_steady", "no_valid_answer") and s.sr == 16000:
             sig, _ = s.build()

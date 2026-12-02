@@ -23,8 +23,8 @@ from typing import Dict, Tuple
 
 import numpy as np
 
-from calset import formants as fm
-from calset import perturbation as p
+from kat_speech import formants as fm
+from kat_speech import perturbation as p
 
 CONTOUR_VOICE = fm.KlattVowel("contour", 120.0, 500.0, 1500.0, 2500.0, 3400.0, duration=2.0,
                               source="schwa-like formants, validation dictionary 4.68")
