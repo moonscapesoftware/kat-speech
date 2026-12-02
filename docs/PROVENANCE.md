@@ -153,3 +153,14 @@ Human recordings are references, never truth, and carry their own licences, kept
 - Resampler: ffmpeg libswresample defaults (the PACC-T codec study's). Template adds -c:a pcm_s16le, bit-exact flags and -map_metadata -1, so files are byte-reproducible for one ffmpeg build. Checked 2026-12-01 (ffmpeg 8.1, libswresample 6.3.100): sample data identical to v1's plain template; only the WAV header differs (34 bytes of encoder metadata).
 - Truth of a resampled file = truth of its pre-resample source, marked truth_refers_to; a rate_note flags formants at or above 90 % of the new Nyquist (the native file at that rate is then the valid test).
 - ffmpeg is a user-installed requirement, not bundled; the header records its version and libswresample build.
+
+## Builds
+
+- calset_release_2026-12-02_rc1 (commit 9847ccf), C:\Alexandria\training\Datasets\mare_calibration_sets\.
+  1,863 signals (7 not constructible at 8 kHz), 5,970 audio files of which 2,244 resampled
+  (ffmpeg 8.1, libswresample 6.3.100), human tier (PTDB-TUG subset 40 utterances, VCTK 5 files,
+  Hillenbrand pointer); 738 MB; built in 173 s. Verified: every manifest checksum and rate,
+  human-folder checksums, no absolute paths or user names in the manifest, and a rebuild of one
+  signal per group (43 groups, 215 records with resampling) byte-identical. Release candidate,
+  not published.
+
