@@ -17,12 +17,14 @@ license = {text = "MIT AND GPL-3.0-or-later (src/kat_speech/klattgrid.py); audio
 dependencies = [
     "numpy==1.24.4",
     "scipy==1.15.3",
-    "praat-parselmouth==0.4.7",
     "librosa==0.11.0",
     "soundfile==0.13.1",
 ]
 
 [project.optional-dependencies]
+# GPL-3.0-or-later. Only kat_speech.klattgrid imports it, and only when a KlattGrid signal is
+# rendered; a default install stays MIT-only. Needed to build the KlattGrid groups.
+praat = ["praat-parselmouth==0.4.7"]
 test = ["pytest>=8"]
 
 [tool.setuptools.packages.find]

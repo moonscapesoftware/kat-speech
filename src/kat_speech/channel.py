@@ -7,10 +7,12 @@ G.711 coding follows the public-domain Sun Microsystems reference implementation
 the same algorithm as CPython's audioop; tests/test_channel_creak.py checks the two agree
 for every 16-bit value where audioop is available.
 
-16-bit grid: libsndfile writes float x as round(x * 32768), clipped to [-32768, 32767]
-(measured 2026-12-01). Every signal here is therefore returned ON that grid, as v / 32768 for
-16-bit integers v, so the float file and the 16-bit file hold the same values and the truth
-(clipped-sample count, coded levels) holds for both.
+16-bit grid: libsndfile 1.2.2 writes float x as floor(x * 32768), clipped to [-32768, 32767]
+(measured 2026-12-02; an exact multiple of 1/32768 is written unchanged). The clipping and
+G.711 signals are therefore returned ON that grid, as v / 32768 for 16-bit integers v, so the
+float file and the 16-bit file hold the same values and the truth (clipped-sample count, coded
+levels) holds for both. The DC-offset signal is not on the grid; its truth is the realised mean,
+to one 16-bit step.
 """
 
 from __future__ import annotations

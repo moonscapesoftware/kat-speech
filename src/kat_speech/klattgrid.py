@@ -56,7 +56,13 @@ def render(
     dictionary 4.68 do this); the steady vowels leave the flutter tier empty, which Praat
     also treats as no flutter.
     """
-    from parselmouth.praat import call
+    try:
+        from parselmouth.praat import call
+    except ImportError as exc:  # optional, GPL-3.0-or-later dependency
+        raise ImportError(
+            "KlattGrid signals need Parselmouth, an optional GPL-3.0-or-later dependency: "
+            "pip install kat-speech[praat]"
+        ) from exc
 
     grid = call(
         "Create KlattGrid from vowel...",

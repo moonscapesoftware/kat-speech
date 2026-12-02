@@ -23,19 +23,40 @@ the synthetic files alone; ranking tools by a single score without reading the p
 
 ## Composition
 
-All counts are generated: see `docs/TEST_TABLE.md` (one row per group) and each set's
-`manifest_header.json`. Native rates: 8, 16, 22.05, 44.1 and 48 kHz. Every synthetic signal is
-written twice, as 32-bit float and as 16-bit PCM holding the same values.
+**Size (release candidate rc1, 2026-12-02):** about 6,000 WAV files and 740 MB uncompressed.
+
+| Part | Files | Audio | Size |
+| --- | --- | --- | --- |
+| Native synthetic set (1,863 signals, each as float and 16-bit) | 3,726 | 1.6 h (0.8 h per format) | 479 MB |
+| Resampled companions (16-bit) | 2,244 | 1.0 h | 211 MB |
+| Human tier (PTDB-TUG subset, VCTK clip) | 85 WAV + reference files | 11 min | 68 MB |
+
+Exact counts for any build are in its `manifest_header.json`; per-group counts and pass rules
+are in `docs/TEST_TABLE.md`. Native rates: 8, 16, 22.05, 44.1 and 48 kHz.
+
+**Two formats per signal.** The float file is the generator's output. The 16-bit file is
+written from it by libsndfile 1.2.2 (bundled with soundfile 0.13.1), which truncates: float x
+becomes floor(x × 32768), clipped to [-32768, 32767], with no dither (measured 2026-12-02). In
+range the two files differ by less than one 16-bit step (about -90 dBFS), with an average
+offset of half a step. Truth is computed from the generator, so it holds for both within that
+quantisation. The clipping and G.711 signals are built on the 16-bit grid, so their two files
+hold identical values.
+
+**Known issue in rc1:** six legacy signals have float peaks at or above full scale, at every
+rate, so their 16-bit copies clip: three noise signals heavily (white noise for the null test,
+peak 4.3; white noise for spectral entropy, 3.5; the CPPS pure-noise step, 2.2) and three by
+one step at their peak (two entropy tones and the bare group-delay pulse train, peak 1.0). Their
+float files are unaffected. A fix is pending before release.
 
 | Part | What | Truth |
 | --- | --- | --- |
 | Perturbation | Pulse trains with seeded jitter and shimmer (10 seeds per level), exact-period trains, leakage controls | Constructed; per-tool definitions for Praat, eGeMAPS and DisVoice; one row per pulse in a sidecar CSV |
-| Formants | KlattGrid vowels (3 MARE targets, 12 Hillenbrand 1995 group means) and LF-source twins built without Praat | Set formant frequencies; tolerance ±60 Hz (men's range) or F0/4 |
+| Formants | KlattGrid vowels: three reference vowels at F0 120 Hz (schwa-like F1/F2/F3 500/1500/2500 Hz, open-like 700/1220/2600, close-like 300/2200/2900) and the 12 Hillenbrand et al. (1995) vowel means for men, women and children; LF-source twins of all 15 built without Praat | Set formant frequencies; tolerance ±60 Hz (men's range) or F0/4 |
 | Pitch | Contour voices (glide, vibrato), pulse glides, steady trains | Continuous F0 formula and exact tier points; frame-dependent rules take the tool's hop |
 | Creak | Steady 40-90 Hz, irregular, period-doubled | Exact pulse instants; doubled creak gives both the pulse rate and the pattern rate |
 | Channel faults | Clipping at 0.1 / 1 / 5 %, DC offset, G.711 mu-law and A-law | Exact realised values on the 16-bit grid |
-| Spectrum, timing, energy, coupling, room | Lifted from the earlier MARE suite with corrected truth | Exact, derived, or order across levels |
-| No valid answer | Silence, -60 dBFS floor, DC only, a 20 ms voiced burst, white noise | Any numeric output for a listed measure fails |
+| Spectrum, timing, energy, coupling, room | High-frequency power share, alias share, spectral entropy, band-limited noise, pause timing, rhythm (nPVI), breath in pauses, Teager energy, noise-floor consistency, phase coupling, group delay, glottal-to-noise excitation, room decay tails, CPPS noise series | Exact, derived, or order across levels |
+| No valid answer | Silence, -60 dBFS floor, DC only, a 20 ms voiced burst, white noise | Any number for a listed measure fails, 0.0 included; NaN, null / None, an omitted field or an explicit undefined flag passes |
 | Invariance | Gain (-6 / -20 / -40 dB), DC shift, length (3 and 10 s) pairs | Reading must match the reference within the class tolerance |
 | Resampled companions | ffmpeg (libswresample) 48 kHz down and 16 kHz up chains | The source's truth, marked as such; rate notes where formants pass the new Nyquist |
 | Human tier | PTDB-TUG subset (40 utterances), VCTK speech plus silence (5 files), Hillenbrand (fetch only) | References, never truth |
@@ -47,12 +68,12 @@ written twice, as 32-bit float and as 16-bit PCM holding the same values.
   with Klatt cascade resonators written in NumPy (`kat_speech.lf`, Fant 1995 read in source).
 - **Reproducibility:** a build is byte-identical when rerun with the pinned library versions;
   sets are immutable once written. Kept legacy signals are proven bit-identical to the 2026-09-26
-  MARE set before any truth was corrected, and every correction is a separate, recorded change.
+  predecessor set (built for MARE) before any truth was corrected, and every correction is a separate, recorded change.
 - **Truth:** what was realised, not the nominal parameter (for example realised shimmer and
   clip rate, the exact DC level of every pulse-train file).
 - **Tolerances:** `release_tolerances_v1.toml`. Published values are cited and were read in
   the source (Titze 1995, Boersma 1993, Monsen & Engebretson 1983, Kent & Vorperian 2018,
-  Drugman et al. GCI review, Fant 1995); every other rule was derived and written down before
+  Drugman et al. 2012, Fant 1995); every other rule was derived and written down before
   any tool was scored. The full provenance is in `docs/PROVENANCE.md`.
 
 ## Human tier
@@ -63,7 +84,10 @@ written twice, as 32-bit float and as 16-bit PCM holding the same values.
 | VCTK 0.92 (Edinburgh) | p226_016 mic1 plus 1 s / 3 s appended silence | The tool's own reading on the unpadded clip | CC BY 4.0 |
 | Hillenbrand et al. 1995 | Not redistributed; verified fetch from the original host | Hand-checked F1-F3 | Host's permission only |
 
-Human recordings come from their original projects, under the terms above; this set adds no
+The PTDB-TUG subset keeps its own manifest and licence file inside its folder; none of its
+rows appear in the synthetic set's manifest, so the release is a collection of separately
+licensed databases, not one derived database. Human recordings come from their original
+projects, under the terms above; this set adds no
 new recordings and identifies speakers only by the corpus codes.
 
 ## Known limitations
@@ -84,8 +108,10 @@ new recordings and identifies speakers only by the corpus codes.
 
 - **Licences:** generated audio and metadata CC BY 4.0; code MIT, except `kat_speech.klattgrid`
   (GPL-3.0-or-later). Human folders keep their own terms. See `LICENSE`.
-- **Dependencies** are declared, not bundled: NumPy, SciPy, soundfile, librosa, Parselmouth,
-  ffmpeg.
+- **Dependencies** are declared, not bundled: NumPy, SciPy, soundfile and librosa by default.
+  Parselmouth (GPL-3.0-or-later) is an optional extra, `pip install kat-speech[praat]`, needed
+  only to rebuild the KlattGrid groups; it is never imported at package level, so a default
+  install is MIT-only. ffmpeg is needed only for the resampled companions.
 - **Versioning:** a published set is never changed. Corrections produce a new set id and are
   listed in `docs/PROVENANCE.md`.
 - **Contact:** Moonscape Software (moonscapesoftware.ca).

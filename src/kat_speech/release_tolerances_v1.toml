@@ -81,7 +81,7 @@ source = "HNR: Boersma (1993) p.108; register v2 HNR_synthetic_known_SNR (litera
 
 [groups.white_noise]
 basis = "null_rule"
-value = "any numeric pitch, jitter, shimmer, HNR or formant value fails"
+value = "any numeric pitch, jitter, shimmer, HNR or formant value fails, 0.0 included; valid non-output is NaN, null / None, an omitted field, or an explicit undefined flag"
 source = "spec Part 2, decided 2026-12-01"
 
 [groups.spectral_entropy]
@@ -126,7 +126,7 @@ value = "consistent and inconsistent floors are distinguished"
 
 [groups.no_valid_answer]
 basis = "null_rule"
-value = "any numeric value for a measure listed in invalid_measures fails"
+value = "any numeric value for a measure listed in invalid_measures fails, 0.0 included; valid non-output is NaN, null / None, an omitted field, or an explicit undefined flag"
 source = "spec Part 2, decided 2026-12-01"
 
 [groups.invariance_gain]
@@ -165,7 +165,7 @@ source = "Boersma (1993); register v2 F0_synthetic_periodic"
 [groups.glottal_closures]
 basis = "literature"
 value = "identification, miss and false-alarm rates; timing SD; share within +/-0.25 ms of the true pulse instant"
-source = "Drugman et al., GCI quantitative review (arXiv 2001.00473, section III-B1), read in source"
+source = "Drugman et al. (2012), GCI quantitative review, IEEE TASLP (open copy arXiv 2001.00473, section III-B1), read in source"
 applies_to = "every pulse-train file with a pulses sidecar, and every LF file with a gci sidecar"
 
 [groups.lf_formants]

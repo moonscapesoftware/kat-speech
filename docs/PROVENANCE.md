@@ -126,7 +126,7 @@ tests/test_legacy_moves.py:
 ## Channel faults and creak (added 2026-12-01)
 
 - channel.py: G.711 mu-law and A-law per the Sun Microsystems g711.c reference; matches CPython audioop for all 65,536 16-bit inputs (tested where audioop exists). Clipping at three target rates and a DC offset step.
-- 16-bit grid: libsndfile writes float x as round(x * 32768) clipped to [-32768, 32767] (measured, not assumed). Every channel signal is built on that grid (v / 32768), so the float and 16-bit files hold identical values and one truth record covers both. Clipped samples are decided before rounding and sit at +/-32767.
+- 16-bit grid: libsndfile 1.2.2 writes float x as floor(x * 32768) clipped to [-32768, 32767] (measured 2026-12-02; an earlier note here said round, which the on-grid channel tests could not tell apart). The clipping and G.711 signals are built on that grid (v / 32768), so their float and 16-bit files hold identical values and one truth record covers both; clipped samples are decided before rounding and sit at +/-32767. The DC-offset signal is not on the grid (truth: realised mean to one step).
 - creak.py: creak_steady is scored (period truth from construction); creak_irregular and creak_doubled are report_only, because tools legitimately disagree on whether a doubled pattern is one period or two. Truth records give both the pulse rate and the pattern rate.
 - Tolerances for clipping, dc_offset, codec_lattice, creak_steady and glottal_closures are in release_tolerances_v1.toml.
 
@@ -165,4 +165,20 @@ Human recordings are references, never truth, and carry their own licences, kept
   human-folder checksums, no absolute paths or user names in the manifest, and a rebuild of one
   signal per group (43 groups, 215 records with resampling) byte-identical. Release candidate,
   not published.
+
+## Review fixes, 2026-12-02 (external review of the datacard)
+
+- Parselmouth moved from the default dependencies to an optional extra, `kat-speech[praat]`; a
+  default install is MIT-only. Building a KlattGrid signal without it raises an ImportError
+  naming the extra.
+- Null rule made explicit in the register: any number fails, 0.0 included; NaN, null / None, an
+  omitted field or an explicit undefined flag is a valid non-output.
+- Datacard: footprint table (rc1: 5,970 synthetic WAV files, 690 MB, plus the human tier, 68 MB),
+  the three reference vowels and the legacy groups named without MARE shorthand, the PTDB-TUG
+  separate-manifest arrangement stated, Drugman et al. dated 2012.
+- Checked while fixing the datacard (rc1 files): libsndfile truncates (floor) when writing
+  16-bit, so float and 16-bit copies differ by under one step with a half-step mean offset, not
+  "the same values". Six legacy signals peak at or above full scale at every rate and clip in
+  their 16-bit copies (white noise null 4.3, entropy white noise 3.5, CPPS pure noise 2.2;
+  entropy tones and bare group-delay train 1.0). Disclosed in the datacard; fix pending a decision.
 

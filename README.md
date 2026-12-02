@@ -37,7 +37,7 @@ Sets are immutable: an existing set id is refused.
 ## Running the checks
 
 ```
-py -3.11 -m pip install -e .[test]
+py -3.11 -m pip install -e .[praat,test]
 py -3.11 -m pytest
 ```
 

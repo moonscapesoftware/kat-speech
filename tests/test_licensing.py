@@ -51,3 +51,19 @@ def test_non_praat_groups_build_with_parselmouth_blocked(monkeypatch):
     klatt = next(s for s in c.all_specs() if s.group == "formants_legacy")
     with pytest.raises(ImportError):
         klatt.build()
+
+
+def test_klattgrid_names_the_extra_when_parselmouth_is_missing(monkeypatch):
+    monkeypatch.setitem(sys.modules, "parselmouth", None)
+    monkeypatch.setitem(sys.modules, "parselmouth.praat", None)
+    from kat_speech import catalogue as c
+    klatt = next(s for s in c.all_specs() if s.group == "formants_legacy")
+    with pytest.raises(ImportError, match=r"kat-speech\[praat\]"):
+        klatt.build()
+
+
+def test_parselmouth_is_an_optional_extra_not_a_default_dependency():
+    import tomllib
+    proj = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert not any(d.startswith("praat-parselmouth") for d in proj["dependencies"])
+    assert any(d.startswith("praat-parselmouth") for d in proj["optional-dependencies"]["praat"])
