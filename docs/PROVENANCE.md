@@ -124,3 +124,13 @@ tests/test_legacy_moves.py:
 - 16-bit grid: libsndfile writes float x as round(x * 32768) clipped to [-32768, 32767] (measured, not assumed). Every channel signal is built on that grid (v / 32768), so the float and 16-bit files hold identical values and one truth record covers both. Clipped samples are decided before rounding and sit at +/-32767.
 - creak.py: creak_steady is scored (period truth from construction); creak_irregular and creak_doubled are report_only, because tools legitimately disagree on whether a doubled pattern is one period or two. Truth records give both the pulse rate and the pattern rate.
 - Tolerances for clipping, dc_offset, codec_lattice, creak_steady and glottal_closures are in release_tolerances_v1.toml.
+
+## Second engine: LF source (added 2026-12-01)
+
+- lf.py: Liljencrants-Fant glottal flow derivative (Fant, Liljencrants & Lin 1985) shaped by Rd, through Klatt-style two-pole cascade resonators with unity gain at 0 Hz. Plain NumPy/SciPy; no Praat anywhere in the path (a test builds a vowel with Parselmouth blocked).
+- The Rd-to-(Ra, Rk, Rg) regression is Fant (1995) as commonly reproduced; it has NOT been read in source yet. No scored truth depends on it: F0, GCI times and formant targets come from construction, and the Rd ordering is checked on the exact source H1-H2 of every file.
+- The flow-return condition is solved in closed form (open-phase and return-phase integrals), tested to 1e-12.
+- Every period is a whole number of samples: F0 = sr / N exactly, jitter and shimmer exactly zero.
+- GCI sidecar (_gci.csv): one row per period, at te (the LF instant of main excitation). At high Rd the sampled minimum of the derivative can fall a few samples before te (3.8 samples at 48 kHz for Rd 2.7, i.e. 0.08 ms, inside the 0.25 ms GCI window).
+- lf_formants (scored) repeats the 3 legacy and 12 Hillenbrand targets; each truth names its KlattGrid twin, so a tool's error can be compared across engines. Formants at or above Nyquist are left out of the cascade and flagged.
+- lf_voice_quality (ordering): the schwa-like vowel at Rd 0.3 / 0.6 / 1.0 / 1.7 / 2.7; source H1-H2 runs -4.0 to 19.3 dB.

@@ -26,6 +26,7 @@ from calset import channel as ch
 from calset import creak as ck
 from calset import formants as fm
 from calset import invariance as inv
+from calset import lf
 from calset import nulls as nl
 from calset import legacy_catalogue as lc
 from calset import spectrum as spc
@@ -334,6 +335,28 @@ def creak_specs() -> Iterator[SignalSpec]:
                              dict(name=name, f0=70.0), lambda sr=sr, name=name: ck.doubled_creak(sr, name))
 
 
+# ------------------------------------------------------------- second engine (no Praat): LF
+def lf_specs() -> Iterator[SignalSpec]:
+    """LF-source vowels with the same targets as the KlattGrid vowels (cross-engine twins), and
+    the schwa-like vowel across five Rd values for the voice-quality ordering."""
+    for sr in RATES:
+        for name, v in fm.LEGACY_VOWELS.items():
+            twin = f"form/legacy/sr{sr}/{name}"
+            yield SignalSpec(f"lf/legacy/sr{sr}/{name}", "lf_formants", "scored", sr,
+                             dict(vowel=name, f0=v.f0, rd=lf.MODAL_RD, formants=[v.f1, v.f2, v.f3, v.f4]),
+                             lambda v=v, sr=sr, twin=twin: lf.lf_vowel(v, sr, twin_id=twin))
+        for (group, vowel), v in fm.HILLENBRAND_VOWELS.items():
+            twin = f"form/hillenbrand/sr{sr}/{group}-{vowel}"
+            yield SignalSpec(f"lf/hillenbrand/sr{sr}/{group}-{vowel}", "lf_formants", "scored", sr,
+                             dict(voice=group, vowel=vowel, f0=v.f0, rd=lf.MODAL_RD,
+                                  formants=[v.f1, v.f2, v.f3, v.f4]),
+                             lambda v=v, sr=sr, twin=twin: lf.lf_vowel(v, sr, twin_id=twin))
+        base = fm.LEGACY_VOWELS["schwa-like"]
+        for rd in lf.RD_LEVELS:
+            yield SignalSpec(f"lf/rd/sr{sr}/rd{rd}", "lf_voice_quality", "ordering", sr, dict(rd=rd, f0=base.f0),
+                             lambda sr=sr, rd=rd: lf.rd_voice(sr, rd, base))
+
+
 def all_specs() -> Iterator[SignalSpec]:
     yield from perturbation_specs()
     yield from formant_specs()
@@ -344,6 +367,7 @@ def all_specs() -> Iterator[SignalSpec]:
     yield from invariance_specs()
     yield from channel_specs()
     yield from creak_specs()
+    yield from lf_specs()
 
 
 # ------------------------------------------------------------------------------------- truth
