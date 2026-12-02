@@ -6,7 +6,9 @@ This module rebuilds the same targets from published equations in plain NumPy/Sc
 tool's result on an LF vowel and on its KlattGrid twin should agree within the same tolerance.
 
 Source: the Liljencrants-Fant (LF) model of the glottal flow derivative (Fant, Liljencrants &
-Lin 1985), shaped by the single parameter Rd (Fant 1995):
+Lin 1985), shaped by the single parameter Rd (Fant 1995, STL-QPSR 36(2-3), read in source: Eqs. 2-3 give
+Ra and Rk; Rg is solved from Eq. 4, the approach the paper recommends on p. 122 "to ensure
+conformity with the LF model"; Rd 0.3-2.7 is the paper's normal range, Fig. 2):
     Ra = (-1 + 4.8 Rd) / 100,  Rk = (22.4 + 11.8 Rd) / 100,
     Rg = Rk / (4 (0.11 Rd / (0.5 + 1.2 Rk) - Ra))
     tp = T0 / (2 Rg),  te = tp (1 + Rk),  ta = Ra T0
@@ -39,7 +41,7 @@ from scipy.signal import lfilter
 from calset import formants as fm
 
 PEAK = 0.7
-RD_LEVELS = (0.3, 0.6, 1.0, 1.7, 2.7)  # pressed .. modal .. breathy; within Fant's 0.3-2.7 range
+RD_LEVELS = (0.3, 0.6, 1.0, 1.7, 2.7)  # pressed .. modal .. breathy; Fant (1995) Fig. 2 normal range
 MODAL_RD = 1.0
 
 
@@ -59,12 +61,13 @@ class LFTiming:
 
     @property
     def open_quotient(self) -> float:
-        """te / T0: the share of the period before the main excitation."""
+        """OQ = te / T0 = (1 + Rk) / (2 Rg), Fant (1995) Fig. 1 (excludes the return phase)."""
         return self.te / self.t0
 
 
 def rd_to_r(rd: float) -> Tuple[float, float, float]:
-    """Fant (1995) regression from Rd to (Ra, Rk, Rg)."""
+    """Fant (1995): Ra, Rk from Eqs. 2-3 (Fant et al. 1994 regressions); Rg from Eq. 4,
+    Rd = (1/0.11)(0.5 + 1.2 Rk)(Rk / (4 Rg) + Ra), solved for Rg."""
     ra = (-1.0 + 4.8 * rd) / 100.0
     rk = (22.4 + 11.8 * rd) / 100.0
     rg = rk / (4.0 * (0.11 * rd / (0.5 + 1.2 * rk) - ra))

@@ -128,7 +128,7 @@ tests/test_legacy_moves.py:
 ## Second engine: LF source (added 2026-12-01)
 
 - lf.py: Liljencrants-Fant glottal flow derivative (Fant, Liljencrants & Lin 1985) shaped by Rd, through Klatt-style two-pole cascade resonators with unity gain at 0 Hz. Plain NumPy/SciPy; no Praat anywhere in the path (a test builds a vowel with Parselmouth blocked).
-- The Rd-to-(Ra, Rk, Rg) regression is Fant (1995) as commonly reproduced; it has NOT been read in source yet. No scored truth depends on it: F0, GCI times and formant targets come from construction, and the Rd ordering is checked on the exact source H1-H2 of every file.
+- The Rd-to-(Ra, Rk, Rg) mapping is Fant (1995), STL-QPSR 36(2-3):119-156, read in source 2026-12-01: Eqs. 2-3 for Ra and Rk, Rg solved from Eq. 4 as the paper recommends (p. 122); OQ = (1 + Rk) / (2 Rg) per Fig. 1. Copy in the MARE library folder. No scored truth depends on it: F0, GCI times and formant targets come from construction, and the Rd ordering is checked on the exact source H1-H2 of every file.
 - The flow-return condition is solved in closed form (open-phase and return-phase integrals), tested to 1e-12.
 - Every period is a whole number of samples: F0 = sr / N exactly, jitter and shimmer exactly zero.
 - GCI sidecar (_gci.csv): one row per period, at te (the LF instant of main excitation). At high Rd the sampled minimum of the derivative can fall a few samples before te (3.8 samples at 48 kHz for Rd 2.7, i.e. 0.08 ms, inside the 0.25 ms GCI window).

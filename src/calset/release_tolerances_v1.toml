@@ -177,4 +177,4 @@ note = "second engine; a tool's error on an LF vowel and on its KlattGrid twin s
 [groups.lf_voice_quality]
 basis = "ordering"
 value = "a measured H1-H2 or open-quotient measure rises with Rd (0.3, 0.6, 1.0, 1.7, 2.7)"
-source = "Rd-to-(Ra, Rk, Rg) regression of Fant (1995), taken as commonly reproduced and NOT yet read in source; the ordering itself does not depend on it: source H1-H2 is computed exactly per file and checked monotonic in tests"
+source = "Fant (1995) STL-QPSR 36(2-3) Eqs. 2-4 and Fig. 2, read in source; p. 121 states the direction (higher Rk and Ra raise the fundamental, higher Rg favours H2). Source H1-H2 is computed exactly per file and checked monotonic in tests"
