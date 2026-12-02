@@ -117,3 +117,10 @@ tests/test_legacy_moves.py:
   pink about 0.28 kHz at 16 kHz; the 100 Hz carrier pulls both down).
 - MARE-specific wording replaced: white noise is the null (any voice-measure value fails);
   short tones and white noise are scored by ordering (tone < white).
+
+## Channel faults and creak (added 2026-12-01)
+
+- channel.py: G.711 mu-law and A-law per the Sun Microsystems g711.c reference; matches CPython audioop for all 65,536 16-bit inputs (tested where audioop exists). Clipping at three target rates and a DC offset step.
+- 16-bit grid: libsndfile writes float x as round(x * 32768) clipped to [-32768, 32767] (measured, not assumed). Every channel signal is built on that grid (v / 32768), so the float and 16-bit files hold identical values and one truth record covers both. Clipped samples are decided before rounding and sit at +/-32767.
+- creak.py: creak_steady is scored (period truth from construction); creak_irregular and creak_doubled are report_only, because tools legitimately disagree on whether a doubled pattern is one period or two. Truth records give both the pulse rate and the pattern rate.
+- Tolerances for clipping, dc_offset, codec_lattice, creak_steady and glottal_closures are in release_tolerances_v1.toml.

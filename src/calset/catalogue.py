@@ -22,6 +22,8 @@ import numpy as np
 
 from dataclasses import replace
 
+from calset import channel as ch
+from calset import creak as ck
 from calset import formants as fm
 from calset import invariance as inv
 from calset import nulls as nl
@@ -283,6 +285,55 @@ def invariance_specs() -> Iterator[SignalSpec]:
                                  lambda b=b, sr=sr, d=d: _invariant(b, sr, ("length", d), duration=d))
 
 
+# ------------------------------------------------------------------------------ channel faults
+CLIP_RATES = (0.001, 0.01, 0.05)
+DC_OFFSETS = (0.01, 0.05, 0.1)
+
+
+def _schwa(sr):
+    return fm.render(fm.LEGACY_VOWELS["schwa-like"], sr)
+
+
+def _with_base(fn, sr, *args):
+    y, truth = fn(_schwa(sr), *args)
+    truth["base"] = f"form/legacy/sr{sr}/schwa-like"
+    return y, truth
+
+
+def channel_specs() -> Iterator[SignalSpec]:
+    for sr in RATES:
+        for r in CLIP_RATES:
+            yield SignalSpec(f"chan/clipping/sr{sr}/rate{r}", "clipping", "scored", sr, dict(clip_rate_target=r),
+                             lambda sr=sr, r=r: _with_base(ch.clip_to_rate, sr, r))
+        for o in DC_OFFSETS:
+            yield SignalSpec(f"chan/dc_offset/sr{sr}/dc{o}", "dc_offset", "scored", sr, dict(dc_offset=o),
+                             lambda sr=sr, o=o: _with_base(ch.add_dc_offset, sr, o))
+        for law in ("mu", "a"):
+            yield SignalSpec(f"chan/g711/sr{sr}/{law}law", "codec_lattice", "ordering", sr, dict(law=law),
+                             lambda sr=sr, law=law: _with_base(ch.g711, sr, law))
+        yield SignalSpec(f"chan/g711/sr{sr}/uncoded", "codec_lattice", "ordering", sr, dict(law=None),
+                         lambda sr=sr: (np.round(_schwa(sr) * ch.SCALE) / ch.SCALE,
+                                        {"lattice_present": False, "base": f"form/legacy/sr{sr}/schwa-like",
+                                         "note": "the same voice as plain 16-bit PCM"}))
+
+
+# ------------------------------------------------------------------------------------- creak
+def creak_specs() -> Iterator[SignalSpec]:
+    for sr in RATES:
+        for f0 in ck.STEADY_F0S:
+            yield SignalSpec(f"creak/steady/sr{sr}/f0-{int(f0)}", "creak_steady", "scored", sr,
+                             dict(f0=f0, f0_exact=sr / p.nearest_exact_period(sr, f0), duration=1.0),
+                             lambda sr=sr, f0=f0: ck.steady_creak(sr, f0))
+        for spread in ck.IRREGULAR_SPREADS:
+            for seed in ck.IRREGULAR_SEEDS:
+                yield SignalSpec(f"creak/irregular/sr{sr}/spread{spread}/s{seed:02d}", "creak_irregular",
+                                 "report_only", sr, dict(f0=60.0, spread=spread, seed=seed),
+                                 lambda sr=sr, spread=spread, seed=seed: ck.irregular_creak(sr, spread, seed))
+        for name in ck.DOUBLED:
+            yield SignalSpec(f"creak/doubled/sr{sr}/{name}", "creak_doubled", "report_only", sr,
+                             dict(name=name, f0=70.0), lambda sr=sr, name=name: ck.doubled_creak(sr, name))
+
+
 def all_specs() -> Iterator[SignalSpec]:
     yield from perturbation_specs()
     yield from formant_specs()
@@ -291,6 +342,8 @@ def all_specs() -> Iterator[SignalSpec]:
     yield from legacy_suite_specs()
     yield from null_specs()
     yield from invariance_specs()
+    yield from channel_specs()
+    yield from creak_specs()
 
 
 # ------------------------------------------------------------------------------------- truth
@@ -304,7 +357,8 @@ def truth_for(spec: SignalSpec, record) -> Dict:
     train = record
     if spec.group == "exact_period":
         f0n = spec.params["f0_exact"]
-    elif spec.group in ("pitch_pulse_glide", "pitch_pulse_steady", "legacy_resonator_vowels"):
+    elif spec.group in ("pitch_pulse_glide", "pitch_pulse_steady", "legacy_resonator_vowels",
+                        "creak_steady", "creak_irregular", "creak_doubled"):
         f0n = spec.params.get("f0", spec.params.get("f0_start", 120.0))
     else:
         f0n = 120.0
@@ -326,6 +380,11 @@ def truth_for(spec: SignalSpec, record) -> Dict:
         out["tolerance"] = {"slope_hz_per_s": tol.slope_tolerance(prm["f0_start"], prm["f0_end"],
                                                                    prm["duration"], spec.sr),
                             "basis": "derivation (calset.tolerances.slope_tolerance)"}
+    if spec.group == "creak_steady":
+        out["f0_exact_hz"] = spec.params["f0_exact"]
+        out["note"] = "a tracker whose pitch floor is above this F0 is expected to fail; that is the test"
+    if spec.group == "creak_doubled":
+        out.update(ck.doubled_truth(train))
     if spec.group == "pitch_pulse_steady":
         out["duration_s"] = spec.params["duration"]
         out["tolerance"] = {"voiced_frames": "within voiced_frames_range(D, hop, window) for the tool's settings",

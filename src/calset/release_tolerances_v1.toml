@@ -143,3 +143,27 @@ source = "spec Part 2 item 5, decided 2026-12-01"
 basis = "derivation"
 value = "reading within the reference class tolerance of the reference reading"
 source = "spec Part 2 item 5, decided 2026-12-01"
+
+[groups.clipping]
+basis = "derivation"
+value = "exact: clipping rate = share of samples at full scale (+/-32767 in the 16-bit file)"
+
+[groups.dc_offset]
+basis = "derivation"
+value = "exact to one 16-bit step (1 / 32767) of the realised signal mean"
+
+[groups.codec_lattice]
+basis = "ordering"
+value = "mu-law and A-law lattices detected on the coded files and not on the uncoded reference"
+source = "G.711 per the Sun reference implementation; levels are the codec's decoded values"
+
+[groups.creak_steady]
+basis = "literature"
+value = "5e-4 relative F0 (perfectly periodic); a tracker whose pitch floor is above the F0 fails by design"
+source = "Boersma (1993); register v2 F0_synthetic_periodic"
+
+[groups.glottal_closures]
+basis = "literature"
+value = "identification, miss and false-alarm rates; timing SD; share within +/-0.25 ms of the true pulse instant"
+source = "Drugman et al., GCI quantitative review (arXiv 2001.00473, section III-B1), read in source"
+applies_to = "every pulse-train file with a pulses sidecar"
