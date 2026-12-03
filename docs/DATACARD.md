@@ -23,13 +23,14 @@ the synthetic files alone; ranking tools by a single score without reading the p
 
 ## Composition
 
-**Size (release candidate rc2, 2026-12-02):** about 6,000 WAV files and 740 MB uncompressed.
+**Size (release candidate rc2, 2026-12-02):** about 6,000 WAV files and 774 MB uncompressed (decimal MB).
 
 | Part | Files | Audio | Size |
 | --- | --- | --- | --- |
-| Native synthetic set (1,863 signals, each as float and 16-bit) | 3,726 | 1.6 h (0.8 h per format) | 479 MB |
+| Native synthetic set (1,863 signals, each as float and 16-bit; with pulse and tier sidecars) | 3,726 | 1.6 h (0.8 h per format) | 490 MB |
 | Resampled companions (16-bit) | 2,244 | 1.0 h | 211 MB |
 | Human tier (PTDB-TUG subset, VCTK clip) | 85 WAV + reference files | 11 min | 68 MB |
+| Manifest and header | 2 | | 5 MB |
 
 Exact counts for any build are in its `manifest_header.json`; per-group counts and pass rules
 are in `docs/TEST_TABLE.md`. Native rates: 8, 16, 22.05, 44.1 and 48 kHz.
@@ -42,8 +43,9 @@ offset of half a step. Truth is computed from the generator, so it holds for bot
 quantisation. The clipping and G.711 signals are built on the 16-bit grid, so their two files
 hold identical values.
 
-**Levels:** every float signal peaks below full scale, so no 16-bit copy clips (checked by a
-test over the whole catalogue). Six legacy signals that reached full scale were rescaled on
+**Levels:** apart from the clipping test signals, which are clipped on purpose at the 16-bit
+maximum, every float signal peaks below full scale, so no 16-bit copy clips by accident (checked
+by a test over the whole catalogue). Six legacy signals that reached full scale were rescaled on
 2026-12-02, level only: three noise signals to peak 0.7 and two tones and a pulse train to 0.99.
 Each one's truth record gives the gain applied.
 
