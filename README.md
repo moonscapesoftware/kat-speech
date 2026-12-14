@@ -4,7 +4,7 @@ Known-answer tests for speech measurement tools (package `kat-speech`, import `k
 Generators and documentation for a calibration set of synthetic signals whose correct readings are fixed by construction, null and
 "no valid answer" signals, and resampled controls.
 
-**Status: release candidate, private.** Every legacy signal kept for release comes from a
+**Status: version 1.0.0** (DOI [10.5281/zenodo.25214361](https://doi.org/10.5281/zenodo.25214361)). Every legacy signal kept for release comes from a
 property module, proved identical to the frozen legacy generators at all five rates (the frozen
 copy stays only as the reference for those tests). Groups added for the release (high voices,
 noise ladder, level steps, spectral tilt, VCTK known gaps) are listed in `docs/PROVENANCE.md`.
@@ -61,7 +61,7 @@ py -3.11 -m pytest
 The equivalence test needs the reference manifest; set `CALSET_V1_MANIFEST` if it is not
 at the default path.
 
-Audio is never committed. Datasets are published separately (Zenodo / Hugging Face).
+Audio is never committed. The built set is published on Zenodo: https://doi.org/10.5281/zenodo.25214361
 
 ## Documents
 

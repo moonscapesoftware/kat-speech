@@ -122,4 +122,4 @@ new recordings and identifies speakers only by the corpus codes.
   listed in `docs/PROVENANCE.md`.
 - **Contact:** Moonscape Software (moonscapesoftware.ca).
 - **Cite:** Kleingertner, C. (2026). KAT-Speech: known-answer tests for speech
-  measurement tools. Moonscape Software. (Citation to be completed with the archive DOI.)
+  measurement tools (Version 1.0.0) [Data set]. Moonscape Software. https://doi.org/10.5281/zenodo.25214361

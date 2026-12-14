@@ -2,7 +2,10 @@ cff-version: 1.2.0
 message: "If you use KAT-Speech, please cite it as below. Cite the version you used."
 type: dataset
 title: "KAT-Speech: known-answer test signals for speech measurement tools"
-version: "1.0.0-rc3"
+version: "1.0.0"
+date-released: 2026-12-14
+doi: 10.5281/zenodo.25214361
+repository-code: "https://github.com/moonscapesoftware/kat-speech"
 authors:
   - family-names: Kleingertner
     given-names: Christopher
@@ -26,5 +29,3 @@ keywords:
   - known-answer test
   - voice quality
   - pitch tracking
-# Before publication: set version to the released number, add date-released, the Zenodo DOI
-# (identifiers) and repository-code.

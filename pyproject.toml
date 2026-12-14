@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kat-speech"            # public name KAT-Speech (decided 2026-12-02)
-version = "0.0.1"
+version = "1.0.0"
 description = "KAT-Speech: known-answer test signals, truth and pass rules for speech measurement tools."
 readme = "README.md"
 requires-python = ">=3.11"
