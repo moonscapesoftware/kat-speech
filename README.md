@@ -1,6 +1,6 @@
 # KAT-Speech
 
-Known-answer tests for speech measurement tools (package `kat-speech`, import `kat_speech`).
+Known-Answer Tests for Speech Feature Measurement (package `kat-speech`, import `kat_speech`).
 Generators and documentation for a calibration set of synthetic signals whose correct readings are fixed by construction, null and
 "no valid answer" signals, and resampled controls.
 

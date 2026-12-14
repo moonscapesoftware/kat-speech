@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kat-speech"            # public name KAT-Speech (decided 2026-12-02)
 version = "1.0.0"
-description = "KAT-Speech: known-answer test signals, truth and pass rules for speech measurement tools."
+description = "KAT-Speech: Known-Answer Tests for Speech Feature Measurement: test signals, truth and pass rules for speech measurement tools."
 readme = "README.md"
 requires-python = ">=3.11"
 # Licence (decided 2026-12-01): code MIT, except src/kat_speech/klattgrid.py GPL-3.0-or-later;

@@ -1,4 +1,4 @@
-# Datacard: KAT-Speech, known-answer tests for speech measurement tools
+# Datacard: KAT-Speech: Known-Answer Tests for Speech Feature Measurement
 
 Python package `kat-speech` (import `kat_speech`). Moonscape Software, 2026. Status: built locally,
 not yet published.
@@ -121,5 +121,5 @@ new recordings and identifies speakers only by the corpus codes.
 - **Versioning:** a published set is never changed. Corrections produce a new set id and are
   listed in `docs/PROVENANCE.md`.
 - **Contact:** Christopher Kleingertner, Moonscape Software: chris@moonscapesoftware.ca (moonscapesoftware.ca).
-- **Cite:** Kleingertner, C. (2026). KAT-Speech: known-answer tests for speech
-  measurement tools (Version 1.0.0) [Data set]. Moonscape Software. https://doi.org/10.5281/zenodo.25214361
+- **Cite:** Kleingertner, C. (2026). KAT-Speech: Known-Answer Tests for Speech Feature Measurement
+  (Version 1.0.0) [Data set]. Moonscape Software. https://doi.org/10.5281/zenodo.25214361
