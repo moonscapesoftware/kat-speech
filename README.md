@@ -4,9 +4,10 @@ Known-answer tests for speech measurement tools (package `kat-speech`, import `k
 Generators and documentation for a calibration set of synthetic signals whose correct readings are fixed by construction, null and
 "no valid answer" signals, and resampled controls.
 
-**Status: pre-release, private.** Every legacy signal kept for release now comes from a
-property module, proved identical to the frozen legacy generators at all five rates. The
-frozen copy stays only as the reference for those tests.
+**Status: release candidate, private.** Every legacy signal kept for release comes from a
+property module, proved identical to the frozen legacy generators at all five rates (the frozen
+copy stays only as the reference for those tests). Groups added for the release (high voices,
+noise ladder, level steps, spectral tilt, VCTK known gaps) are listed in `docs/PROVENANCE.md`.
 
 ## Layout
 
@@ -19,6 +20,14 @@ src/kat_speech/klattgrid.py         Praat KlattGrid rendering, the only Parselmo
 src/kat_speech/pitch.py             F0 contours, pulse glides
 src/kat_speech/timing.py, spectrum.py, energy.py, coupling.py, room.py, periodicity.py,
   formant_steps.py              legacy suite signals, moved verbatim, by property
+src/kat_speech/lf.py                LF-source vowels (second voice engine, no Praat)
+src/kat_speech/creak.py, channel.py, nulls.py, invariance.py
+                                creak, channel faults, no-valid-answer signals, invariance pairs
+src/kat_speech/high_voice.py, noise_ladder.py, level.py, spectral_tilt.py
+                                F0 300-500 Hz, SNR ladder, exact level steps, known spectral tilt
+src/kat_speech/tolerances.py        derived tolerances; release_tolerances_v1.toml is the register
+src/kat_speech/resample.py          resampled companions (ffmpeg, user-installed)
+src/kat_speech/human/               human tier builders: ptdb, vctk, vctk_gaps, hillenbrand (fetch only)
 src/kat_speech/catalogue.py         every signal the release ships: id, group, role, params, truth
 src/kat_speech/legacy_catalogue.py  the legacy suite calls, repeated through the new modules
 src/kat_speech/build.py             writes a set: audio (float32 + 16-bit), sidecars, manifest
@@ -32,7 +41,15 @@ docs/PROVENANCE.md              where every copied file came from, with hashes a
 py -3.11 -m kat_speech.build --out <folder> --set-id <id> [--group exact_period ...]
 ```
 
-Sets are immutable: an existing set id is refused.
+Sets are immutable: an existing set id is refused. Add `--ffmpeg [PATH]` for the resampled
+companions. The human tier is built per source, from the user's own corpus copies (checksums
+are verified before anything is written):
+
+```
+py -3.11 -m kat_speech.human.ptdb <PTDB-TUG "SPEECH DATA" folder> <set>/human
+py -3.11 -m kat_speech.human.vctk <p226_016_mic1.flac> <set>/human
+py -3.11 -m kat_speech.human.vctk_gaps <folder with p225/6/7/8_016_mic1.flac> <set>/human
+```
 
 ## Running the checks
 
@@ -56,4 +73,8 @@ Audio is never committed. Datasets are published separately (Zenodo / Hugging Fa
 
 Code: MIT, except `src/kat_speech/klattgrid.py` (GPL-3.0-or-later, because it drives Praat through
 Parselmouth). Generated audio and metadata: CC BY 4.0. Human-tier folders keep their own terms
-(PTDB-TUG subset ODbL 1.0; VCTK clip CC BY 4.0; Hillenbrand not redistributed). Details: `LICENSE`.
+(PTDB-TUG subset ODbL 1.0; VCTK clips CC BY 4.0; Hillenbrand not redistributed). Details: `LICENSE`.
+
+## Citing
+
+See `CITATION.cff`. Cite the version you used.

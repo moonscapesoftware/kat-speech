@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use KAT-Speech, please cite it as below. Cite the version you used."
+type: dataset
+title: "KAT-Speech: known-answer test signals for speech measurement tools"
+version: "1.0.0-rc3"
+authors:
+  - family-names: Kleingertner
+    given-names: Christopher
+    affiliation: Moonscape Software
+license:
+  - CC-BY-4.0
+  - MIT
+  - GPL-3.0-or-later
+abstract: >-
+  Synthetic speech-like signals whose correct readings are fixed by construction (pitch, creak,
+  jitter, shimmer, HNR and CPPS, voice quality, formants, glottal closures, pauses, level,
+  spectral tilt, channel faults), null and no-valid-answer signals, invariance pairs, noise
+  ladders and resampled controls, with truth under the definitions of common tools and a pass
+  rule per group; plus a small human-recording tier (PTDB-TUG subset, VCTK clips) used as
+  references. Audio and metadata CC BY 4.0; generator code MIT, except the Praat KlattGrid
+  wrapper (GPL-3.0-or-later).
+keywords:
+  - speech
+  - acoustic measurement
+  - calibration
+  - known-answer test
+  - voice quality
+  - pitch tracking
+# Before publication: set version to the released number, add date-released, the Zenodo DOI
+# (identifiers) and repository-code.
