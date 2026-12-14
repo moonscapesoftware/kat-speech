@@ -25,8 +25,11 @@ from dataclasses import replace
 from kat_speech import channel as ch
 from kat_speech import creak as ck
 from kat_speech import formants as fm
+from kat_speech import high_voice as hv
 from kat_speech import invariance as inv
+from kat_speech import level as lvl
 from kat_speech import lf
+from kat_speech import noise_ladder as nz
 from kat_speech import nulls as nl
 from kat_speech import legacy_catalogue as lc
 from kat_speech import spectrum as spc
@@ -258,7 +261,9 @@ def _base(name: str, sr: int, duration: float = None):
         if duration is not None:
             v = replace(v, duration=duration)
         return fm.render(v, sr), fm.truth(v, sr), f"form/legacy/sr{sr}/schwa-like"
-    spec = next(x for x in perturbation_specs() if x.id == f"pert/shimmer_pulses/sr{sr}/s0.020/s01")
+    pick = (f"pert/jitter_pulses/sr{sr}/j0.020/s01" if name == "jitter_2pct"
+            else f"pert/shimmer_pulses/sr{sr}/s0.020/s01")
+    spec = next(x for x in perturbation_specs() if x.id == pick)
     sig, train = spec.build()
     return sig, truth_for(spec, train), spec.id
 
@@ -361,6 +366,75 @@ def lf_specs() -> Iterator[SignalSpec]:
                              lambda sr=sr, rd=rd: lf.rd_voice(sr, rd, base))
 
 
+# ------------------------------------------------------------------- high voices (2026-12-14)
+def high_voice_specs() -> Iterator[SignalSpec]:
+    """The pitch, jitter, shimmer and formant tests at F0 300, 400 and 500 Hz (kat_speech.high_voice)."""
+    for sr in RATES:
+        for f0 in hv.HIGH_F0S:
+            period = p.nearest_exact_period(sr, f0)
+            yield SignalSpec(
+                f"high/pitch/sr{sr}/f0-{int(f0)}", "pitch_high", "scored", sr,
+                dict(f0=f0, period_samples=period, f0_exact=sr / period, duration=1.0),
+                lambda sr=sr, period=period: _rendered(p.exact_period_pulses(sr, period, 1.0)),
+            )
+            for lv in PERTURBATION_LEVELS:
+                role = "scored" if lv > 0 else "report_only"
+                for seed in hv.HIGH_SEEDS:
+                    yield SignalSpec(
+                        f"high/jitter/sr{sr}/f0-{int(f0)}_j{_lv(lv)}/s{seed:02d}", "jitter_high", role, sr,
+                        dict(f0=f0, duration=1.0, jitter=lv, seed=seed),
+                        lambda sr=sr, f0=f0, lv=lv, seed=seed: p.jitter_signal(f0, 1.0, sr, lv, seed),
+                    )
+                    yield SignalSpec(
+                        f"high/shimmer/sr{sr}/f0-{int(f0)}_s{_lv(lv)}/s{seed:02d}", "shimmer_high", role, sr,
+                        dict(f0=f0, duration=2.0, shimmer=lv, seed=seed),
+                        lambda sr=sr, f0=f0, lv=lv, seed=seed: p.shimmer_signal(f0, 2.0, sr, lv, seed),
+                    )
+        for (vowel, f0), v in hv.high_vowels().items():
+            yield SignalSpec(
+                f"high/formants/sr{sr}/{vowel}-f0-{int(f0)}", "formants_high", "scored", sr,
+                dict(voice="children", vowel=vowel, f0=f0, formants=[v.f1, v.f2, v.f3, v.f4]),
+                lambda v=v, sr=sr: (fm.render(v, sr), fm.truth(v, sr)),
+            )
+
+
+# --------------------------------------------------------------- noise ladder (2026-12-14)
+NOISE_BASES = ("exact_period_120", "klatt_schwa", "jitter_2pct", "shimmer_2pct")
+
+
+def _noisy(name, sr, snr, seed):
+    sig, truth, ref = _base(name, sr)
+    y, rec = nz.add_white_noise(sig, snr, seed)
+    return y, {"reference_id": ref, "reference_truth": truth, "noise": rec,
+               "reading": "report the change from the reference reading; no pass mark"}
+
+
+def noise_specs() -> Iterator[SignalSpec]:
+    for sr in RATES:
+        for i, b in enumerate(NOISE_BASES):
+            for snr in nz.SNRS_DB:
+                seed = 7000 + 100 * i + int(snr)
+                yield SignalSpec(f"noise/snr/sr{sr}/{b}_snr{int(snr)}", "noise_snr", "report_only", sr,
+                                 dict(base=b, snr_db=snr, seed=seed),
+                                 lambda b=b, sr=sr, snr=snr, seed=seed: _noisy(b, sr, snr, seed))
+
+
+# ----------------------------------------------------------------- level steps (2026-12-14)
+def _level(sr, k):
+    sig, rec = lvl.step(_schwa(sr), k)
+    rec.update(base=f"form/legacy/sr{sr}/schwa-like",
+               pass_rule="power-based level: step to the previous file 20 log10 2 dB; compressive loudness: order")
+    return sig, rec
+
+
+def level_specs() -> Iterator[SignalSpec]:
+    for sr in RATES:
+        for k in range(lvl.N_STEPS):
+            yield SignalSpec(f"level/steps/sr{sr}/step{k}", "level_steps", "scored", sr,
+                             dict(step=k, top_rms_dbfs=lvl.TOP_RMS_DBFS),
+                             lambda sr=sr, k=k: _level(sr, k))
+
+
 def all_specs() -> Iterator[SignalSpec]:
     yield from perturbation_specs()
     yield from formant_specs()
@@ -372,6 +446,9 @@ def all_specs() -> Iterator[SignalSpec]:
     yield from channel_specs()
     yield from creak_specs()
     yield from lf_specs()
+    yield from high_voice_specs()
+    yield from noise_specs()
+    yield from level_specs()
 
 
 # ------------------------------------------------------------------------------------- truth
@@ -383,10 +460,10 @@ def truth_for(spec: SignalSpec, record) -> Dict:
     if isinstance(record, dict):
         return {k: v for k, v in record.items() if k != "sidecar"}
     train = record
-    if spec.group == "exact_period":
+    if spec.group in ("exact_period", "pitch_high"):
         f0n = spec.params["f0_exact"]
     elif spec.group in ("pitch_pulse_glide", "pitch_pulse_steady", "legacy_resonator_vowels",
-                        "creak_steady", "creak_irregular", "creak_doubled"):
+                        "creak_steady", "creak_irregular", "creak_doubled", "jitter_high", "shimmer_high"):
         f0n = spec.params.get("f0", spec.params.get("f0_start", 120.0))
     else:
         f0n = 120.0
@@ -400,7 +477,7 @@ def truth_for(spec: SignalSpec, record) -> Dict:
         "dc_fraction": t.dc_fraction(train),
         "rendered_peak_offset_samples": t.rendered_peak_offset(train.sr),
     }
-    if spec.group == "exact_period":
+    if spec.group in ("exact_period", "pitch_high"):
         out["f0_exact_hz"] = spec.params["f0_exact"]
     if spec.group == "pitch_pulse_glide":
         prm = spec.params

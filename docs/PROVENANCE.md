@@ -140,6 +140,15 @@ tests/test_legacy_moves.py:
 - lf_formants (scored) repeats the 3 legacy and 12 Hillenbrand targets; each truth names its KlattGrid twin, so a tool's error can be compared across engines. Formants at or above Nyquist are left out of the cascade and flagged.
 - lf_voice_quality (ordering): the schwa-like vowel at Rd 0.3 / 0.6 / 1.0 / 1.7 / 2.7; source H1-H2 runs -4.0 to 19.3 dB.
 
+## High voices, noise ladder and level steps (added 2026-12-14)
+
+Gap review of the release (2026-12-14): the synthetic F0 settings stopped near 250 Hz, noise appeared only in the HNR/CPPS series and the nulls, and no group checked a level reading. Three additions, all at the five native rates with float and 16-bit files:
+
+- High voices (kat_speech.high_voice): pitch_high (exact-period pulses at F0 300 / 400 / 500 Hz, nearest whole-sample period; scored at 5e-4 relative, Boersma 1993), jitter_high and shimmer_high (the jitter_pulses and shimmer_pulses generators at those F0s, levels 0 / 0.5 / 2 / 5 %, seeds 1-3; level 0 report-only; Titze 1995 tolerances unchanged; eGeMAPS truth computed with the nominal F0), formants_high (KlattGrid vowels with the Hillenbrand children's iy / ah / uw formant means at those F0s; F0 / 4 per formant, Kent and Vorperian 2018; formants above 90 % of Nyquist flagged as before). 420 signals.
+- Noise ladder (kat_speech.noise_ladder, group noise_snr, report-only): the invariance bases exact_period_120, klatt_schwa and shimmer_2pct plus a jitter_2pct base (jitter_pulses j0.020 seed 1), with seeded white Gaussian noise at 30 / 20 / 10 dB SNR (whole-clip mean power ratio, realised exactly before float32 rounding). Where the noisy clip would pass 0.99 the whole clip is scaled down and the gain recorded (13 schwa files, gain 0.71 to 0.98). Truth is the reference's, carried as reference_truth. 60 signals.
+- Level steps (kat_speech.level, group level_steps, scored): the schwa-like vowel scaled to -16 dBFS RMS (re amplitude 1), then halved four times (exact in float). Rule: power-based level measures read 20 log10 2 = 6.0206 dB per step within 0.01 dB (every frame's power falls by exactly 4; the 16-bit copies move a step by under 0.001 dB, tested); compressive loudness measures must decrease strictly. Truth also gives dB re 20 uPa for tools that read samples as pascals. Top-step peaks 0.37 to 0.39. 25 signals.
+- Build check of the new groups alone (scratch, 2026-12-14): 505 signals, 0 not constructible, 1,616 audio files with 606 resampled, 177 MB, 49 s.
+
 ## Human tier (added 2026-12-01)
 
 Human recordings are references, never truth, and carry their own licences, kept apart from the synthetic set. No human audio is stored in the repository; only checksum lists are.

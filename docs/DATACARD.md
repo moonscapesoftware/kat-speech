@@ -23,7 +23,7 @@ the synthetic files alone; ranking tools by a single score without reading the p
 
 ## Composition
 
-**Size (release candidate rc2, 2026-12-02, plus the VCTK gap set added 2026-12-14):** about 6,050 WAV files and 857 MB uncompressed (decimal MB).
+**Size (release candidate rc2, 2026-12-02, plus the groups added 2026-12-14):** about 7,650 WAV files and 1.03 GB uncompressed (decimal units). Exact figures come with the next build.
 
 | Part | Files | Audio | Size |
 | --- | --- | --- | --- |
@@ -59,6 +59,9 @@ Each one's truth record gives the gain applied.
 | Spectrum, timing, energy, coupling, room | High-frequency power share, alias share, spectral entropy, band-limited noise, pause timing, rhythm (nPVI), breath in pauses, Teager energy, noise-floor consistency, phase coupling, group delay, glottal-to-noise excitation, room decay tails, CPPS noise series | Exact, derived, or order across levels |
 | No valid answer | Silence, -60 dBFS floor, DC only, a 20 ms voiced burst, white noise | Any number for a listed measure fails, 0.0 included; NaN, null / None, an omitted field or an explicit undefined flag passes |
 | Invariance | Gain (-6 / -20 / -40 dB), DC shift, length (3 and 10 s) pairs | Reading must match the reference within the class tolerance |
+| High voices | Exact-period pulses, jitter and shimmer trains and KlattGrid vowels (Hillenbrand children's formants) at F0 300, 400 and 500 Hz | Same truth and tolerances as the 120 Hz groups; formants F0 / 4 |
+| Noise ladder | The exact-period, schwa, 2 % jitter and 2 % shimmer voices with white noise at 30, 20 and 10 dB SNR | Reported drift from the clean reading; no pass mark |
+| Level steps | The schwa vowel at five levels, each exactly half the amplitude of the one before (-16 to -40 dBFS RMS) | Power-based level: 6.0206 dB per step within 0.01 dB; compressive loudness: order |
 | Resampled companions | ffmpeg (libswresample) 48 kHz down and 16 kHz up chains | The source's truth, marked as such; rate notes where formants pass the new Nyquist |
 | Human tier | PTDB-TUG subset (40 utterances), VCTK speech plus silence (5 files), VCTK known gaps (48 files), Hillenbrand (fetch only) | The recordings are references, never truth; only silence added to them (appended, inserted or put in front) carries construction truth |
 

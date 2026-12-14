@@ -199,3 +199,32 @@ value = "lead silence on a clip with P s of zeros added in front = l0 + P, l0 th
 source = "derivation (2026-12-14), as speech_ratio_real: one analysis hop of the tool at the added edge"
 tool_inputs = ["analysis hop (s)"]
 applies_to = "human tier, kat_speech.human.vctk_gaps (0.5 s and 1.0 s added before the speech)"
+
+[groups.pitch_high]
+basis = "literature"
+value = "5e-4 relative F0"
+source = "Boersma (1993) Table 1, as exact_period; the bound is for perfectly periodic signals and does not depend on F0"
+applies_to = "exact-period pulse trains at F0 300, 400, 500 Hz (kat_speech.high_voice)"
+
+[groups.jitter_high]
+basis = "literature"
+value = "10% relative, jitter below 5%"
+source = "Titze (1995) Rec. D1, A2, as jitter_pulses, applied unchanged at F0 300-500 Hz"
+truth = "per definition, as jitter_pulses"
+
+[groups.shimmer_high]
+basis = "literature"
+value = "10% relative"
+source = "Titze (1995), as shimmer_pulses, applied unchanged at F0 300-500 Hz"
+truth = "per definition, as shimmer_pulses"
+
+[groups.formants_high]
+basis = "literature"
+value = "F0 / 4 per formant (75, 100, 125 Hz at F0 300, 400, 500); formants above 90 % of Nyquist flagged, not scored"
+source = "Kent and Vorperian (2018), as the women's and children's Hillenbrand vowels (kat_speech.formants.tolerance)"
+
+[groups.level_steps]
+basis = "derivation"
+value = "power-based level (RMS, intensity, energy in dB): each step reads 20 log10 2 = 6.0206 dB below the previous, within 0.01 dB; compressive loudness (sones, eGeMAPS loudness): strictly decreasing"
+source = "derivation (2026-12-14): every file is the previous one times exactly 0.5, so every analysis frame's power falls by exactly a factor 4 whatever the window; the 16-bit copies' rounding moves the step by under 0.001 dB at the quietest level (-40 dBFS RMS)"
+tool_inputs = []
