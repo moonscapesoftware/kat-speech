@@ -212,4 +212,10 @@ Human recordings are references, never truth, and carry their own licences, kept
   speech-plus-silence and Hillenbrand folders byte-identical. New records (with resampled copies):
   pitch_high 33, jitter_high 396, shimmer_high 396, formants_high 99, noise_snr 132, level_steps 55,
   spectral_tilt 55. Release candidate, not published.
+- kat-speech_v1.0.0 (commit f94b29c), same folder: the release. Package version 1.0.0, DOI
+  10.5281/zenodo.25214361 (reserved on Zenodo 2026-12-14). Verified as rc3, and against rc3 all
+  5,280 records identical in audio and truth and all four human folders byte-identical: only the
+  header's package version differs. Packed for Zenodo as four zip archives (core with native set,
+  manifest, Hillenbrand pointer, documents and licences; resampled; human VCTK; human PTDB-TUG
+  subset kept apart under ODbL) with SHA256SUMS.txt; every set file is in exactly one archive.
 
