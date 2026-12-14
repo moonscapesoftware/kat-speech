@@ -23,14 +23,14 @@ the synthetic files alone; ranking tools by a single score without reading the p
 
 ## Composition
 
-**Size (release candidate rc2, 2026-12-02, plus the groups added 2026-12-14):** about 7,650 WAV files and 1.03 GB uncompressed (decimal units). Exact figures come with the next build.
+**Size (release candidate rc3, 2026-12-14):** 7,799 WAV files and 1,041 MB uncompressed (decimal MB).
 
 | Part | Files | Audio | Size |
 | --- | --- | --- | --- |
-| Native synthetic set (1,863 signals, each as float and 16-bit; with pulse and tier sidecars) | 3,726 | 1.6 h (0.8 h per format) | 490 MB |
-| Resampled companions (16-bit) | 2,244 | 1.0 h | 211 MB |
-| Human tier (PTDB-TUG subset, VCTK clips) | 133 WAV + reference files | 18 min | 151 MB |
-| Manifest and header | 2 | | 5 MB |
+| Native synthetic set (2,393 signals, each as float and 16-bit; with pulse and tier sidecars) | 4,786 | 2.0 h (1.0 h per format) | 620 MB |
+| Resampled companions (16-bit) | 2,880 | 1.2 h | 264 MB |
+| Human tier (PTDB-TUG subset, VCTK clips) | 133 WAV + reference files | 18 min | 152 MB |
+| Manifest and header | 2 | | 6 MB |
 
 Exact counts for any build are in its `manifest_header.json`; per-group counts and pass rules
 are in `docs/TEST_TABLE.md`. Native rates: 8, 16, 22.05, 44.1 and 48 kHz.

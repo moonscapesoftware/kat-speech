@@ -202,4 +202,14 @@ Human recordings are references, never truth, and carry their own licences, kept
   66 records changed audio: the six rescaled signals at five rates (30 native) and their
   resampled copies (36). No native signal's 16-bit copy now differs from its float file by more
   than one step. Release candidate, not published.
+- kat-speech_2026-12-14_rc3 (commit f8455c2), same folder. First build with the groups added
+  2026-12-14. 2,393 signals (7 not constructible at 8 kHz, as before), 7,666 synthetic audio files
+  of which 2,880 resampled (ffmpeg 8.1, libswresample 6.3.100); human tier PTDB-TUG subset,
+  VCTK speech plus silence, VCTK known gaps (48 files) and the Hillenbrand pointer; 7,799 WAV
+  files, 1,041 MB. Verified: every manifest and human-folder checksum, no absolute paths or user
+  names in the manifest, one signal per group rebuilt byte-identical (50 groups). Against rc2:
+  all 4,114 shared records identical in audio and truth, none removed; the PTDB-TUG, VCTK
+  speech-plus-silence and Hillenbrand folders byte-identical. New records (with resampled copies):
+  pitch_high 33, jitter_high 396, shimmer_high 396, formants_high 99, noise_snr 132, level_steps 55,
+  spectral_tilt 55. Release candidate, not published.
 
