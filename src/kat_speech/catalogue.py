@@ -32,6 +32,7 @@ from kat_speech import lf
 from kat_speech import noise_ladder as nz
 from kat_speech import nulls as nl
 from kat_speech import legacy_catalogue as lc
+from kat_speech import spectral_tilt as stl
 from kat_speech import spectrum as spc
 from kat_speech import perturbation as p
 from kat_speech import perturbation_truth as t
@@ -435,6 +436,15 @@ def level_specs() -> Iterator[SignalSpec]:
                              lambda sr=sr, k=k: _level(sr, k))
 
 
+# ---------------------------------------------------------------- spectral tilt (2026-12-14)
+def tilt_specs() -> Iterator[SignalSpec]:
+    for sr in RATES:
+        for tilt in stl.TILTS_DB_PER_OCT:
+            yield SignalSpec(f"spec/tilt/sr{sr}/tilt{int(tilt)}", "spectral_tilt", "ordering", sr,
+                             dict(f0=stl.F0, tilt_db_per_octave=tilt),
+                             lambda sr=sr, tilt=tilt: stl.tilt_signal(sr, tilt))
+
+
 def all_specs() -> Iterator[SignalSpec]:
     yield from perturbation_specs()
     yield from formant_specs()
@@ -449,6 +459,7 @@ def all_specs() -> Iterator[SignalSpec]:
     yield from high_voice_specs()
     yield from noise_specs()
     yield from level_specs()
+    yield from tilt_specs()
 
 
 # ------------------------------------------------------------------------------------- truth

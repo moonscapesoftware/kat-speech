@@ -228,3 +228,9 @@ basis = "derivation"
 value = "power-based level (RMS, intensity, energy in dB): each step reads 20 log10 2 = 6.0206 dB below the previous, within 0.01 dB; compressive loudness (sones, eGeMAPS loudness): strictly decreasing"
 source = "derivation (2026-12-14): every file is the previous one times exactly 0.5, so every analysis frame's power falls by exactly a factor 4 whatever the window; the 16-bit copies' rounding moves the step by under 0.001 dB at the quietest level (-40 dBFS RMS)"
 tool_inputs = []
+
+[groups.spectral_tilt]
+basis = "ordering"
+value = "strictly monotone across tilts 0, -3, -6, -9, -12 dB/octave in the direction the tool's definition implies (low-over-high alpha ratio and Hammarberg index rise, slopes fall); values reported beside the component-based truth"
+source = "construction order; band edges for the truth values from Eyben et al. (2016), GeMAPS. A windowed spectrum leaks across band edges and puts inter-harmonic valleys into regressions, so no numeric tolerance is claimed"
+

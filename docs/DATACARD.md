@@ -61,6 +61,7 @@ Each one's truth record gives the gain applied.
 | Invariance | Gain (-6 / -20 / -40 dB), DC shift, length (3 and 10 s) pairs | Reading must match the reference within the class tolerance |
 | High voices | Exact-period pulses, jitter and shimmer trains and KlattGrid vowels (Hillenbrand children's formants) at F0 300, 400 and 500 Hz | Same truth and tolerances as the 120 Hz groups; formants F0 / 4 |
 | Noise ladder | The exact-period, schwa, 2 % jitter and 2 % shimmer voices with white noise at 30, 20 and 10 dB SNR | Reported drift from the clean reading; no pass mark |
+| Spectral tilt | Harmonic complexes (F0 110 Hz, to 5 kHz) whose harmonic levels fall by exactly 0, 3, 6, 9 or 12 dB per octave | Alpha ratio, Hammarberg index and spectral slopes computed from the components; judged on order |
 | Level steps | The schwa vowel at five levels, each exactly half the amplitude of the one before (-16 to -40 dBFS RMS) | Power-based level: 6.0206 dB per step within 0.01 dB; compressive loudness: order |
 | Resampled companions | ffmpeg (libswresample) 48 kHz down and 16 kHz up chains | The source's truth, marked as such; rate notes where formants pass the new Nyquist |
 | Human tier | PTDB-TUG subset (40 utterances), VCTK speech plus silence (5 files), VCTK known gaps (48 files), Hillenbrand (fetch only) | The recordings are references, never truth; only silence added to them (appended, inserted or put in front) carries construction truth |
