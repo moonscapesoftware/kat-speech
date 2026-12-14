@@ -185,3 +185,17 @@ value = "speech ratio on a padded clip = r0 * T / (T + P), r0 the tool's own rea
 source = "derivation (spec Part 2, real speech plus silence): one analysis hop of the tool at the padding edge; replaces the unsourced suite value +/-0.05"
 tool_inputs = ["analysis hop (s)"]
 applies_to = "human tier, kat_speech.human.vctk (VCTK p226_016 plus 1 s / 3 s of zeros or -60 dBFS floor)"
+
+[groups.gaps_real]
+basis = "derivation"
+value = "each inserted gap found (a detected non-speech interval overlaps at least half of it) and both its edges within one analysis hop; natural pauses in the speech are not judged"
+source = "derivation (2026-12-14): gaps are cut where every 10 ms frame within 100 ms on each side is within 20 dB of the clip's 95th-percentile level, so each edge is a step from speech to silence that a frame-based detector resolves within one hop. Gap lengths 0.2 to 1.0 s, at or above the pause floor (Heldner and Edlund 2010, read in source: silences under 180 ms bridged so stop closures are not pauses; detection threshold near 200 ms)"
+tool_inputs = ["analysis hop (s)"]
+applies_to = "human tier, kat_speech.human.vctk_gaps (VCTK utterance 016 of p225, p226, p227, p228; zero and -60 dBFS fills)"
+
+[groups.lead_silence_real]
+basis = "derivation"
+value = "lead silence on a clip with P s of zeros added in front = l0 + P, l0 the tool's own reading on the original; tolerance one analysis hop"
+source = "derivation (2026-12-14), as speech_ratio_real: one analysis hop of the tool at the added edge"
+tool_inputs = ["analysis hop (s)"]
+applies_to = "human tier, kat_speech.human.vctk_gaps (0.5 s and 1.0 s added before the speech)"

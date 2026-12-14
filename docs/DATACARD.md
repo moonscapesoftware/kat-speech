@@ -23,13 +23,13 @@ the synthetic files alone; ranking tools by a single score without reading the p
 
 ## Composition
 
-**Size (release candidate rc2, 2026-12-02):** about 6,000 WAV files and 774 MB uncompressed (decimal MB).
+**Size (release candidate rc2, 2026-12-02, plus the VCTK gap set added 2026-12-14):** about 6,050 WAV files and 857 MB uncompressed (decimal MB).
 
 | Part | Files | Audio | Size |
 | --- | --- | --- | --- |
 | Native synthetic set (1,863 signals, each as float and 16-bit; with pulse and tier sidecars) | 3,726 | 1.6 h (0.8 h per format) | 490 MB |
 | Resampled companions (16-bit) | 2,244 | 1.0 h | 211 MB |
-| Human tier (PTDB-TUG subset, VCTK clip) | 85 WAV + reference files | 11 min | 68 MB |
+| Human tier (PTDB-TUG subset, VCTK clips) | 133 WAV + reference files | 18 min | 151 MB |
 | Manifest and header | 2 | | 5 MB |
 
 Exact counts for any build are in its `manifest_header.json`; per-group counts and pass rules
@@ -60,7 +60,7 @@ Each one's truth record gives the gain applied.
 | No valid answer | Silence, -60 dBFS floor, DC only, a 20 ms voiced burst, white noise | Any number for a listed measure fails, 0.0 included; NaN, null / None, an omitted field or an explicit undefined flag passes |
 | Invariance | Gain (-6 / -20 / -40 dB), DC shift, length (3 and 10 s) pairs | Reading must match the reference within the class tolerance |
 | Resampled companions | ffmpeg (libswresample) 48 kHz down and 16 kHz up chains | The source's truth, marked as such; rate notes where formants pass the new Nyquist |
-| Human tier | PTDB-TUG subset (40 utterances), VCTK speech plus silence (5 files), Hillenbrand (fetch only) | References, never truth |
+| Human tier | PTDB-TUG subset (40 utterances), VCTK speech plus silence (5 files), VCTK known gaps (48 files), Hillenbrand (fetch only) | The recordings are references, never truth; only silence added to them (appended, inserted or put in front) carries construction truth |
 
 ## How it was made
 
@@ -83,6 +83,7 @@ Each one's truth record gives the gain applied.
 | --- | --- | --- | --- |
 | PTDB-TUG (TU Graz) | 20 speakers x TIMIT sa1, sa2: speech, laryngograph, reference pitch | RAPT on the laryngograph, 10 ms hop | ODbL 1.0 (own folder) |
 | VCTK 0.92 (Edinburgh) | p226_016 mic1 plus 1 s / 3 s appended silence | The tool's own reading on the unpadded clip | CC BY 4.0 |
+| VCTK 0.92 (Edinburgh) | Utterance 016 mic1 of p225, p226, p227, p228 with gaps of 0.05 to 1.0 s cut into the speech, background-noise versions, and 0.5 / 1.0 s of silence in front | Inserted gap times, exact to the sample; the tool's own reading on the original for lead silence | CC BY 4.0 |
 | Hillenbrand et al. 1995 | Not redistributed; verified fetch from the original host | Hand-checked F1-F3 | Host's permission only |
 
 The PTDB-TUG subset keeps its own manifest and licence file inside its folder; none of its
