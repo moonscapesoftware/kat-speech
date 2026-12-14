@@ -120,6 +120,6 @@ new recordings and identifies speakers only by the corpus codes.
   install is MIT-only. ffmpeg is needed only for the resampled companions.
 - **Versioning:** a published set is never changed. Corrections produce a new set id and are
   listed in `docs/PROVENANCE.md`.
-- **Contact:** Moonscape Software (moonscapesoftware.ca).
+- **Contact:** Christopher Kleingertner, Moonscape Software: chris@moonscapesoftware.ca (moonscapesoftware.ca).
 - **Cite:** Kleingertner, C. (2026). KAT-Speech: known-answer tests for speech
   measurement tools (Version 1.0.0) [Data set]. Moonscape Software. https://doi.org/10.5281/zenodo.25214361

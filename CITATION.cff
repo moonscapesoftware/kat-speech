@@ -10,6 +10,7 @@ authors:
   - family-names: Kleingertner
     given-names: Christopher
     affiliation: Moonscape Software
+    email: chris@moonscapesoftware.ca
 license:
   - CC-BY-4.0
   - MIT

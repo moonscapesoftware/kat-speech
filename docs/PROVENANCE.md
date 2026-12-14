@@ -169,7 +169,7 @@ Human recordings are references, never truth, and carry their own licences, kept
 
 ## Builds
 
-- calset_release_2026-12-02_rc1 (commit 9847ccf), C:\Alexandria\training\Datasets\mare_calibration_sets\.
+- calset_release_2026-12-02_rc1 (commit 471df86), C:\Alexandria\training\Datasets\mare_calibration_sets\.
   1,863 signals (7 not constructible at 8 kHz), 5,970 audio files of which 2,244 resampled
   (ffmpeg 8.1, libswresample 6.3.100), human tier (PTDB-TUG subset 40 utterances, VCTK 5 files,
   Hillenbrand pointer); 738 MB; built in 173 s. Verified: every manifest checksum and rate,
@@ -196,13 +196,13 @@ Human recordings are references, never truth, and carry their own licences, kept
   gain in each truth record. tests/test_legacy_moves.py checks each is exactly the legacy signal
   times that gain, that the list is exactly the released signals that reached full scale, and
   that no signal in the catalogue reaches full scale.
-- kat-speech_2026-12-02_rc2 (commit 1b928ca), same folder. First build under the KAT-Speech name,
+- kat-speech_2026-12-02_rc2 (commit c84504a), same folder. First build under the KAT-Speech name,
   after the level fix. Same 1,863 signals and 5,970 audio files; built in 243 s. Verified as rc1
   (all checksums, no absolute paths, one-per-group rebuild byte-identical). Against rc1, exactly
   66 records changed audio: the six rescaled signals at five rates (30 native) and their
   resampled copies (36). No native signal's 16-bit copy now differs from its float file by more
   than one step. Release candidate, not published.
-- kat-speech_2026-12-14_rc3 (commit f8455c2), same folder. First build with the groups added
+- kat-speech_2026-12-14_rc3 (commit 63e62f5), same folder. First build with the groups added
   2026-12-14. 2,393 signals (7 not constructible at 8 kHz, as before), 7,666 synthetic audio files
   of which 2,880 resampled (ffmpeg 8.1, libswresample 6.3.100); human tier PTDB-TUG subset,
   VCTK speech plus silence, VCTK known gaps (48 files) and the Hillenbrand pointer; 7,799 WAV
@@ -212,10 +212,14 @@ Human recordings are references, never truth, and carry their own licences, kept
   speech-plus-silence and Hillenbrand folders byte-identical. New records (with resampled copies):
   pitch_high 33, jitter_high 396, shimmer_high 396, formants_high 99, noise_snr 132, level_steps 55,
   spectral_tilt 55. Release candidate, not published.
-- kat-speech_v1.0.0 (commit f94b29c), same folder: the release. Package version 1.0.0, DOI
+- kat-speech_v1.0.0 (commit af33a85), same folder: the release. Package version 1.0.0, DOI
   10.5281/zenodo.25214361 (reserved on Zenodo 2026-12-14). Verified as rc3, and against rc3 all
   5,280 records identical in audio and truth and all four human folders byte-identical: only the
   header's package version differs. Packed for Zenodo as four zip archives (core with native set,
   manifest, Hillenbrand pointer, documents and licences; resampled; human VCTK; human PTDB-TUG
   subset kept apart under ODbL) with SHA256SUMS.txt; every set file is in exactly one archive.
+- Contact address (2026-12-14, before publication): the repository's author and committer address
+  was corrected to chris@moonscapesoftware.ca throughout the local history (file contents
+  unchanged); the commit ids cited in this file are the corrected ones. The contact address is
+  also in CITATION.cff and the datacard.
 
