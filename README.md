@@ -61,7 +61,9 @@ py -3.11 -m pytest
 The equivalence test needs the reference manifest; set `CALSET_V1_MANIFEST` if it is not
 at the default path.
 
-Audio is never committed. The built set is published on Zenodo: https://doi.org/10.5281/zenodo.25214361
+Audio is never committed. The built set is published on Zenodo (the record to cite):
+https://doi.org/10.5281/zenodo.25214361. The same files, unzipped and browsable, are on Hugging Face:
+https://huggingface.co/datasets/moonscape-software/KAT-Speech (tag v1.0.0).
 
 ## Documents
 
