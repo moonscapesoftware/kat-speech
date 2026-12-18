@@ -65,6 +65,12 @@ Audio is never committed. The built set is published on Zenodo (the record to ci
 https://doi.org/10.5281/zenodo.25214361. The same files, unzipped and browsable, are on Hugging Face:
 https://huggingface.co/datasets/moonscape-software/KAT-Speech (tag v1.0.0).
 
+## Known issues
+
+- **LF-01** (2026-12-17): the LF-source vowels (`lf_formants`) have no formants above F4, unlike the
+  KlattGrid vowels, so formant trackers can misnumber them. Truth and files are unchanged. Details
+  in `docs/DATACARD.md`, Known issues.
+
 ## Documents
 
 - `docs/DATACARD.md`: what the set is for, what is in it, how it was made, limits.

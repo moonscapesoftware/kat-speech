@@ -137,7 +137,7 @@ tests/test_legacy_moves.py:
 - The flow-return condition is solved in closed form (open-phase and return-phase integrals), tested to 1e-12.
 - Every period is a whole number of samples: F0 = sr / N exactly, jitter and shimmer exactly zero.
 - GCI sidecar (_gci.csv): one row per period, at te (the LF instant of main excitation). At high Rd the sampled minimum of the derivative can fall a few samples before te (3.8 samples at 48 kHz for Rd 2.7, i.e. 0.08 ms, inside the 0.25 ms GCI window).
-- lf_formants (scored) repeats the 3 legacy and 12 Hillenbrand targets; each truth names its KlattGrid twin, so a tool's error can be compared across engines. Formants at or above Nyquist are left out of the cascade and flagged.
+- lf_formants (scored) repeats the 3 legacy and 12 Hillenbrand targets; each truth names its KlattGrid twin, so a tool's error can be compared across engines. Correction 2026-12-17 (known issue LF-01, docs/DATACARD.md): the cascade has F1-F4 only while the KlattGrid twins also have formants above F4, so the two are not twins for formant trackers; found by the KAT-Speech benchmark and confirmed by checks/lf_vowels_check.py; no file or truth value changed. Formants at or above Nyquist are left out of the cascade and flagged.
 - lf_voice_quality (ordering): the schwa-like vowel at Rd 0.3 / 0.6 / 1.0 / 1.7 / 2.7; source H1-H2 runs -4.0 to 19.3 dB.
 
 ## High voices, noise ladder and level steps (added 2026-12-14)

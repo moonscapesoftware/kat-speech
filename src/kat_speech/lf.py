@@ -2,8 +2,10 @@
 
 Why: every voiced file elsewhere in the set comes from one of two generators (the legacy
 pulse trains or Praat's KlattGrid). A tool can pass both and still be tuned to their quirks.
-This module rebuilds the same targets from published equations in plain NumPy/SciPy, so a
-tool's result on an LF vowel and on its KlattGrid twin should agree within the same tolerance.
+This module rebuilds the same targets from published equations in plain NumPy/SciPy.
+Known issue LF-01 (2026-12-17, docs/DATACARD.md): the cascade has F1-F4 only, while KlattGrid
+adds formants above F4, so formant trackers can read an LF vowel and its KlattGrid twin
+differently; the LF vowel's truth is still correct.
 
 Source: the Liljencrants-Fant (LF) model of the glottal flow derivative (Fant, Liljencrants &
 Lin 1985), shaped by the single parameter Rd (Fant 1995, STL-QPSR 36(2-3), read in source: Eqs. 2-3 give

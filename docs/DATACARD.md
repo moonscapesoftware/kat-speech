@@ -52,7 +52,7 @@ Each one's truth record gives the gain applied.
 | Part | What | Truth |
 | --- | --- | --- |
 | Perturbation | Pulse trains with seeded jitter and shimmer (10 seeds per level), exact-period trains, leakage controls | Constructed; per-tool definitions for Praat, eGeMAPS and DisVoice; one row per pulse in a sidecar CSV |
-| Formants | KlattGrid vowels: three reference vowels at F0 120 Hz (schwa-like F1/F2/F3 500/1500/2500 Hz, open-like 700/1220/2600, close-like 300/2200/2900) and the 12 Hillenbrand et al. (1995) vowel means for men, women and children; LF-source twins of all 15 built without Praat | Set formant frequencies; tolerance ±60 Hz (men's range) or F0/4 |
+| Formants | KlattGrid vowels: three reference vowels at F0 120 Hz (schwa-like F1/F2/F3 500/1500/2500 Hz, open-like 700/1220/2600, close-like 300/2200/2900) and the 12 Hillenbrand et al. (1995) vowel means for men, women and children; LF-source versions of all 15, built without Praat, with F1-F4 only (known issue LF-01) | Set formant frequencies; tolerance ±60 Hz (men's range) or F0/4 |
 | Pitch | Contour voices (glide, vibrato), pulse glides, steady trains | Continuous F0 formula and exact tier points; frame-dependent rules take the tool's hop |
 | Creak | Steady 40-90 Hz, irregular, period-doubled | Exact pulse instants; doubled creak gives both the pulse rate and the pattern rate |
 | Channel faults | Clipping at 0.1 / 1 / 5 %, DC offset, G.711 mu-law and A-law | Exact realised values on the 16-bit grid |
@@ -99,8 +99,9 @@ new recordings and identifies speakers only by the corpus codes.
 ## Known limitations
 
 - **Praat grading Praat:** the KlattGrid vowels and the Praat jitter definition favour tools
-  built on Praat. The LF twins and the per-tool truth definitions reduce this; they do not
-  remove it.
+  built on Praat. The per-tool truth definitions reduce this; they do not remove it. The
+  LF-source vowels were meant to separate the effect of the voice engine, but they differ from
+  the KlattGrid vowels in more than the source (known issue LF-01), so they cannot measure it.
 - **Simple voices:** steady vowels and pulse trains, no consonants or connected synthetic speech.
   A pass shows a tool measures the property correctly in clean conditions, not in all speech.
 - **Frame-dependent rules:** pitch contour, voiced frames, pauses and speech ratio need the
@@ -109,6 +110,26 @@ new recordings and identifies speakers only by the corpus codes.
   point, so they are not a second copy of the native test.
 - **Human references are measurements,** with their own error (laryngograph pitch, hand-checked
   LPC formants).
+
+## Known issues
+
+### LF-01: the LF-source vowels have no formants above F4 (found 2026-12-17)
+
+The LF-source vowels (group `lf_formants`, 75 files at five rates) are rendered with F1 to F4 only.
+The KlattGrid vowels they were built to mirror also have formants above F4, one every 1100 Hz. The
+truth is correct: the shipped files match a fresh render, and the cascade's resonances sit within
+about 20 Hz of every stated target. But a formant tracker that looks for a fixed number of formants
+in a fixed band finds nothing above F4 and places a spurious formant lower down, so every formant
+above it is misnumbered. Praat's Burg analysis at its defaults (five formants below 5.5 kHz) reads
+the schwa-like LF vowel as 468, 1026, 1963 and 2834 Hz against targets of 500, 1500, 2500 and
+3400 Hz. With KlattGrid's upper formants added to the cascade, it reads 462, 1424, 2508 and 3532 Hz.
+
+What this means for users: results on `lf_formants` show how a tool copes with a vowel that has no
+spectral peaks above F4. They are not a like-for-like comparison with the KlattGrid vowels, and the
+two groups should not be read as matched twins that differ only in the glottal source. Nothing in
+v1.0.0 changes: no file, truth value or tolerance. A later version may add LF-source vowels with
+the upper formants as a separate group. The check: `checks/lf_vowels_check.py`, output in
+`checks/lf_vowels_check.txt`.
 
 ## Distribution and maintenance
 
