@@ -1,0 +1,24 @@
+LF-source vowel check, 2026-12-17, on the published KAT-Speech v1.0.0 files (16 kHz legacy LF vowels).
+Run: python checks/lf_vowels_check.py src <set>  (Parselmouth 0.4.7, Praat 6.1.38; Burg defaults as the benchmark adapter).
+
+== schwa-like: targets [500.0, 1500.0, 2500.0, 3400.0]
+   regenerated == shipped: True
+   cascade response peaks (F1-F4 only): [500.1, 1499.2, 2497.4, 3382.2]
+   harmonic envelope peaks < 4 kHz:     [120.3, 481.2, 1443.6, 2526.3, 3368.4]
+   Praat Burg, shipped LF vowel:        [467.9, 1025.6, 1963.2, 2834.4]
+   Praat Burg, KlattGrid twin:          [505.2, 1538.5, 2556.9, 3520.0]
+   Praat Burg, LF + upper formants:     [462.0, 1423.7, 2507.7, 3531.5]  (added [4500, 5600, 6700])
+== open-like: targets [700.0, 1220.0, 2600.0, 3500.0]
+   regenerated == shipped: True
+   cascade response peaks (F1-F4 only): [702.2, 1216.0, 2598.0, 3481.9]
+   harmonic envelope peaks < 4 kHz:     [120.3, 721.8, 1203.0, 2646.6, 3488.7]
+   Praat Burg, shipped LF vowel:        [618.2, 997.9, 1997.4, 2988.2]
+   Praat Burg, KlattGrid twin:          [723.8, 1227.1, 2650.1, 3584.2]
+   Praat Burg, LF + upper formants:     [667.3, 1163.2, 2664.3, 3721.1]  (added [4600, 5700, 6800])
+== close-like: targets [300.0, 2200.0, 2900.0, 3800.0]
+   regenerated == shipped: True
+   cascade response peaks (F1-F4 only): [297.9, 2201.4, 2896.8, 3777.8]
+   harmonic envelope peaks < 4 kHz:     [240.6, 2165.4, 2887.2, 3729.3]
+   Praat Burg, shipped LF vowel:        [275.5, 646.7, 2180.9, 2866.0]
+   Praat Burg, KlattGrid twin:          [305.1, 2172.6, 2873.8, 3758.2]
+   Praat Burg, LF + upper formants:     [281.4, 2210.2, 2929.6, 3950.2]  (added [4900, 6000, 7100])
