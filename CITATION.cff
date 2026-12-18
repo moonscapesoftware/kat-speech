@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use KAT-Speech, please cite it as below. Cite the version you used."
 type: dataset
 title: "KAT-Speech: Known-Answer Tests for Speech Feature Measurement"
-version: "1.0.0"
-date-released: 2026-12-14
-doi: 10.5281/zenodo.25214361
+version: "1.0.1"
+date-released: 2026-12-18
+doi: 10.5281/zenodo.25393875
 repository-code: "https://github.com/moonscapesoftware/kat-speech"
 authors:
   - family-names: Kleingertner

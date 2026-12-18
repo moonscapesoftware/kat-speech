@@ -4,7 +4,7 @@ Known-Answer Tests for Speech Feature Measurement (package `kat-speech`, import 
 Generators and documentation for a calibration set of synthetic signals whose correct readings are fixed by construction, null and
 "no valid answer" signals, and resampled controls.
 
-**Status: version 1.0.0** (DOI [10.5281/zenodo.25214361](https://doi.org/10.5281/zenodo.25214361)). Every legacy signal kept for release comes from a
+**Status: version 1.0.1** (DOI [10.5281/zenodo.25393875](https://doi.org/10.5281/zenodo.25393875); v1.0.0 is [10.5281/zenodo.25214361](https://doi.org/10.5281/zenodo.25214361)). Every legacy signal kept for release comes from a
 property module, proved identical to the frozen legacy generators at all five rates (the frozen
 copy stays only as the reference for those tests). Groups added for the release (high voices,
 noise ladder, level steps, spectral tilt, VCTK known gaps) are listed in `docs/PROVENANCE.md`.
@@ -62,8 +62,9 @@ The equivalence test needs the reference manifest; set `CALSET_V1_MANIFEST` if i
 at the default path.
 
 Audio is never committed. The built set is published on Zenodo (the record to cite):
-https://doi.org/10.5281/zenodo.25214361. The same files, unzipped and browsable, are on Hugging Face:
-https://huggingface.co/datasets/moonscape-software/KAT-Speech (tag v1.0.0).
+https://doi.org/10.5281/zenodo.25393875 (v1.0.1; v1.0.0 stays at https://doi.org/10.5281/zenodo.25214361). The same files,
+unzipped and browsable, are on Hugging Face: https://huggingface.co/datasets/moonscape-software/KAT-Speech
+(tags v1.0.1 and v1.0.0).
 
 ## Known issues
 

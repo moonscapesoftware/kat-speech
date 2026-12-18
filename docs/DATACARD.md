@@ -162,4 +162,4 @@ output in `checks/lf_vowels_check.txt`.
   listed in `docs/PROVENANCE.md`.
 - **Contact:** Christopher Kleingertner, Moonscape Software: chris@moonscapesoftware.ca (moonscapesoftware.ca).
 - **Cite:** Kleingertner, C. (2026). KAT-Speech: Known-Answer Tests for Speech Feature Measurement
-  (Version 1.0.0) [Data set]. Moonscape Software. https://doi.org/10.5281/zenodo.25214361
+  (Version 1.0.1) [Data set]. Moonscape Software. https://doi.org/10.5281/zenodo.25393875
