@@ -68,7 +68,7 @@ https://huggingface.co/datasets/moonscape-software/KAT-Speech (tag v1.0.0).
 ## Known issues
 
 - **LF-01** (2026-12-17): the LF-source vowels (`lf_formants`) have no formants above F4, unlike the
-  KlattGrid vowels, so formant trackers can misnumber them. Truth and files are unchanged. Details
+  KlattGrid vowels, so formant trackers can misnumber them. This covers every voice in the group, women's and children's included. Truth and files are unchanged. Details
   in `docs/DATACARD.md`, Known issues.
 
 ## Documents

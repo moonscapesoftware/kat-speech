@@ -124,6 +124,12 @@ above it is misnumbered. Praat's Burg analysis at its defaults (five formants be
 the schwa-like LF vowel as 468, 1026, 1963 and 2834 Hz against targets of 500, 1500, 2500 and
 3400 Hz. With KlattGrid's upper formants added to the cascade, it reads 462, 1424, 2508 and 3532 Hz.
 
+The group covers every voice in the set: the legacy vowels and the Hillenbrand men, women, boys and
+girls targets. Women's and children's formants sit higher, so a tracker with a fixed 5.5 kHz ceiling
+can be pushed further off on those files. That range effect is tested cleanly by the KlattGrid
+Hillenbrand vowels (`formants_hillenbrand`), which have the full set of formants; on `lf_formants`
+the two effects cannot be separated.
+
 What this means for users: results on `lf_formants` show how a tool copes with a vowel that has no
 spectral peaks above F4. They are not a like-for-like comparison with the KlattGrid vowels, and the
 two groups should not be read as matched twins that differ only in the glottal source. Nothing in
