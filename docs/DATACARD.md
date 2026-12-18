@@ -52,7 +52,7 @@ Each one's truth record gives the gain applied.
 | Part | What | Truth |
 | --- | --- | --- |
 | Perturbation | Pulse trains with seeded jitter and shimmer (10 seeds per level), exact-period trains, leakage controls | Constructed; per-tool definitions for Praat, eGeMAPS and DisVoice; one row per pulse in a sidecar CSV |
-| Formants | KlattGrid vowels: three reference vowels at F0 120 Hz (schwa-like F1/F2/F3 500/1500/2500 Hz, open-like 700/1220/2600, close-like 300/2200/2900) and the 12 Hillenbrand et al. (1995) vowel means for men, women and children; LF-source versions of all 15, built without Praat, with F1-F4 only (known issue LF-01) | Set formant frequencies; tolerance ±60 Hz (men's range) or F0/4 |
+| Formants | KlattGrid vowels: three reference vowels at F0 120 Hz (schwa-like F1/F2/F3 500/1500/2500 Hz, open-like 700/1220/2600, close-like 300/2200/2900) and the 12 Hillenbrand et al. (1995) vowel means for men, women and children; LF-source versions of all 15, built without Praat (from v1.0.1 with the same formants above F4 as the KlattGrid vowels; known issue LF-01) | Set formant frequencies; tolerance ±60 Hz (men's range) or F0/4 |
 | Pitch | Contour voices (glide, vibrato), pulse glides, steady trains | Continuous F0 formula and exact tier points; frame-dependent rules take the tool's hop |
 | Creak | Steady 40-90 Hz, irregular, period-doubled | Exact pulse instants; doubled creak gives both the pulse rate and the pattern rate |
 | Channel faults | Clipping at 0.1 / 1 / 5 %, DC offset, G.711 mu-law and A-law | Exact realised values on the 16-bit grid |
@@ -100,8 +100,8 @@ new recordings and identifies speakers only by the corpus codes.
 
 - **Praat grading Praat:** the KlattGrid vowels and the Praat jitter definition favour tools
   built on Praat. The per-tool truth definitions reduce this; they do not remove it. The
-  LF-source vowels were meant to separate the effect of the voice engine, but they differ from
-  the KlattGrid vowels in more than the source (known issue LF-01), so they cannot measure it.
+  LF-source vowels separate the effect of the voice engine from v1.0.1 on. In v1.0.0 they
+  differed from the KlattGrid vowels in more than the source (known issue LF-01), so they could not.
 - **Simple voices:** steady vowels and pulse trains, no consonants or connected synthetic speech.
   A pass shows a tool measures the property correctly in clean conditions, not in all speech.
 - **Frame-dependent rules:** pitch contour, voiced frames, pauses and speech ratio need the
@@ -113,7 +113,13 @@ new recordings and identifies speakers only by the corpus codes.
 
 ## Known issues
 
-### LF-01: the LF-source vowels have no formants above F4 (found 2026-12-17)
+### LF-01: the LF-source vowels have no formants above F4 (found 2026-12-17, fixed in v1.0.1)
+
+Status: fixed in v1.0.1 (2026-12-18). The v1.0.1 files add the formants above F4; 210 audio files
+change (the `lf_formants` vowels at 16 kHz and above, native and resampled) and no truth value moves.
+The 8 kHz files are identical, because every formant above F4 lies above Nyquist there, and the
+`lf_voice_quality` files are unchanged. v1.0.0 stays available under its own DOI and tag. The text
+below describes the v1.0.0 files.
 
 The LF-source vowels (group `lf_formants`, 75 files at five rates) are rendered with F1 to F4 only.
 The KlattGrid vowels they were built to mirror also have formants above F4, one every 1100 Hz. The
@@ -130,12 +136,19 @@ can be pushed further off on those files. That range effect is tested cleanly by
 Hillenbrand vowels (`formants_hillenbrand`), which have the full set of formants; on `lf_formants`
 the two effects cannot be separated.
 
-What this means for users: results on `lf_formants` show how a tool copes with a vowel that has no
-spectral peaks above F4. They are not a like-for-like comparison with the KlattGrid vowels, and the
-two groups should not be read as matched twins that differ only in the glottal source. Nothing in
-v1.0.0 changes: no file, truth value or tolerance. A later version may add LF-source vowels with
-the upper formants as a separate group. The check: `checks/lf_vowels_check.py`, output in
-`checks/lf_vowels_check.txt`.
+What this meant for v1.0.0 users: results on `lf_formants` showed how a tool copes with a vowel that has no
+spectral peaks above F4. They were not a like-for-like comparison with the KlattGrid vowels, and the two groups were not
+matched twins. Read v1.0.0 results on `lf_formants` that way, and say which version a table used.
+
+What v1.0.1 does: the cascade now carries F5 to F10 at F4 + k x 1100 Hz with a bandwidth of 5% of
+frequency, as KlattGrid's vowel builder sets them. Formants at or above Nyquist are left out and
+flagged, as before. Truth values and tolerances are unchanged. Praat's default formant tracker,
+which looks for five formants below 5.5 kHz, reads 17-22% of F1-F4 values within tolerance on the
+v1.0.0 vowels at 16 kHz and above, 77-82% on the v1.0.1 vowels and 87-98% on the KlattGrid vowels
+(`checks/lf01_fix_check.py`, output in `checks/lf01_fix_check.txt`). The gap that remains, largest
+at F4, is not explained by the formant count: the two engines also differ in source and filter,
+and this check does not separate those causes. The v1.0.0 check is `checks/lf_vowels_check.py`,
+output in `checks/lf_vowels_check.txt`.
 
 ## Distribution and maintenance
 

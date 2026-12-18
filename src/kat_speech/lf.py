@@ -3,9 +3,11 @@
 Why: every voiced file elsewhere in the set comes from one of two generators (the legacy
 pulse trains or Praat's KlattGrid). A tool can pass both and still be tuned to their quirks.
 This module rebuilds the same targets from published equations in plain NumPy/SciPy.
-Known issue LF-01 (2026-12-17, docs/DATACARD.md): the cascade has F1-F4 only, while KlattGrid
-adds formants above F4, so formant trackers can read an LF vowel and its KlattGrid twin
-differently; the LF vowel's truth is still correct.
+Known issue LF-01 (2026-12-17, docs/DATACARD.md): the first release rendered the formant vowels
+with F1-F4 only, while KlattGrid adds formants above F4, so formant trackers read an LF vowel and
+its KlattGrid twin differently (the LF vowel's truth was still correct). Fixed by
+`upper_formants=True` (the default for `lf_vowel`): the cascade now carries the same formants as
+the KlattGrid twin. The Rd voice-quality files keep the F1-F4 cascade, so they are unchanged.
 
 Source: the Liljencrants-Fant (LF) model of the glottal flow derivative (Fant, Liljencrants &
 Lin 1985), shaped by the single parameter Rd (Fant 1995, STL-QPSR 36(2-3), read in source: Eqs. 2-3 give
@@ -43,6 +45,7 @@ from scipy.signal import lfilter
 from kat_speech import formants as fm
 
 PEAK = 0.7
+MAX_ORAL_FORMANTS = 10  # KlattGrid renders oral formants 1-10 (kat_speech.klattgrid, oral_formant_range)
 RD_LEVELS = (0.3, 0.6, 1.0, 1.7, 2.7)  # pressed .. modal .. breathy; Fant (1995) Fig. 2 normal range
 MODAL_RD = 1.0
 
@@ -140,8 +143,17 @@ def cascade(x: np.ndarray, sr: int, formants: List[Tuple[float, float]]) -> Tupl
     return y, used
 
 
-def _formant_list(v: fm.KlattVowel) -> List[Tuple[float, float]]:
-    return [(v.f1, v.b1), (v.f2, v.b2), (v.f3, v.b3), (v.f4, v.bandwidth_fraction * v.f4)]
+def _formant_list(v: fm.KlattVowel, upper_formants: bool = True) -> List[Tuple[float, float]]:
+    """F1-F4 as stated; with `upper_formants`, also F5 up to F10 at F4 + k * interval, bandwidth a
+    fraction of frequency, exactly as KlattGrid's "Create KlattGrid from vowel" sets them."""
+    base = [(v.f1, v.b1), (v.f2, v.b2), (v.f3, v.b3), (v.f4, v.bandwidth_fraction * v.f4)]
+    if not upper_formants:
+        return base
+    upper = []
+    for k in range(1, MAX_ORAL_FORMANTS - 3):
+        f = v.f4 + k * v.formant_frequency_interval
+        upper.append((f, v.bandwidth_fraction * f))
+    return base + upper
 
 
 def gci_sidecar(sr: int, starts: np.ndarray, tm: LFTiming) -> List[Dict]:
@@ -160,15 +172,19 @@ def _timing_record(tm: LFTiming, sr: int, period: int) -> Dict:
             "period_samples": period, "f0_exact_hz": sr / period, "jitter_exact": 0.0, "shimmer_exact": 0.0}
 
 
-def lf_vowel(v: fm.KlattVowel, sr: int, rd: float = MODAL_RD, twin_id: str = "") -> Tuple[np.ndarray, Dict]:
-    """A steady LF vowel with the same targets as a KlattGrid vowel; returns signal and truth."""
+def lf_vowel(v: fm.KlattVowel, sr: int, rd: float = MODAL_RD, twin_id: str = "",
+             upper_formants: bool = True) -> Tuple[np.ndarray, Dict]:
+    """A steady LF vowel with the same targets as a KlattGrid vowel; returns signal and truth.
+
+    `upper_formants=False` reproduces the F1-F4-only cascade of the first release (LF-01)."""
     period = int(round(sr / v.f0))
     src, tm, starts = lf_source(sr, period, v.duration, rd)
-    y, used = cascade(src, sr, _formant_list(v))
+    y, used = cascade(src, sr, _formant_list(v, upper_formants))
     y = y / np.max(np.abs(y)) * PEAK
     truth = fm.truth(v, sr)
     truth["formant_method"] = "numpy_lf_klatt_cascade"
     truth["formants_realised_hz"] = used
+    truth["cascade_upper_formants"] = bool(upper_formants)
     truth["f0_hz"] = sr / period
     truth.pop("klatt", None)
     truth["lf"] = _timing_record(tm, sr, period)
@@ -188,7 +204,7 @@ def h1_h2_source_db(rd: float, sr: int = 48000, f0: float = 120.0) -> float:
 
 def rd_voice(sr: int, rd: float, base: fm.KlattVowel) -> Tuple[np.ndarray, Dict]:
     """The schwa-like vowel at 120 Hz with the source set to a given Rd."""
-    y, truth = lf_vowel(base, sr, rd)
+    y, truth = lf_vowel(base, sr, rd, upper_formants=False)
     truth["h1_h2_source_db"] = h1_h2_source_db(rd, sr, truth["f0_hz"])
     truth["rule"] = "measured H1-H2 (or any open-quotient measure) rises with Rd across the set"
     return y, truth

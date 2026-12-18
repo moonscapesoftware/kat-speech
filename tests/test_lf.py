@@ -90,3 +90,36 @@ def test_lf_vowel_builds_with_parselmouth_blocked(monkeypatch):
     monkeypatch.setitem(sys.modules, "parselmouth.praat", None)
     y, truth = lf.lf_vowel(fm.LEGACY_VOWELS["open-like"], 16000)
     assert truth["formant_method"] == "numpy_lf_klatt_cascade" and np.isfinite(y).all()
+
+
+def test_upper_formants_follow_klattgrid_layout():
+    v = fm.LEGACY_VOWELS["schwa-like"]
+    f = lf._formant_list(v)
+    assert len(f) == lf.MAX_ORAL_FORMANTS
+    assert [round(x[0]) for x in f[4:]] == [4500, 5600, 6700, 7800, 8900, 10000]
+    assert all(abs(bw - v.bandwidth_fraction * fr) < 1e-9 for fr, bw in f[3:])
+    assert len(lf._formant_list(v, upper_formants=False)) == 4
+
+
+def test_vowels_at_8k_are_unchanged_by_upper_formants():
+    # every formant above F4 lies above Nyquist at 8 kHz, so the audio must not move (LF-01)
+    v = fm.LEGACY_VOWELS["schwa-like"]
+    new, _ = lf.lf_vowel(v, 8000)
+    old, _ = lf.lf_vowel(v, 8000, upper_formants=False)
+    assert np.array_equal(new, old)
+
+
+def test_upper_formants_change_the_audio_not_the_truth():
+    v = fm.LEGACY_VOWELS["schwa-like"]
+    new, t_new = lf.lf_vowel(v, 48000)
+    old, t_old = lf.lf_vowel(v, 48000, upper_formants=False)
+    assert not np.allclose(new, old)
+    for k in ("F1_hz", "F2_hz", "F3_hz", "F4_hz", "tolerance", "in_band"):
+        assert t_new[k] == t_old[k]
+    assert t_new["cascade_upper_formants"] is True and t_old["cascade_upper_formants"] is False
+    assert len(t_new["formants_realised_hz"]) > len(t_old["formants_realised_hz"]) == 4
+
+
+def test_rd_voice_keeps_the_f1_f4_cascade():
+    _, truth = lf.rd_voice(48000, 1.0, fm.LEGACY_VOWELS["schwa-like"])
+    assert truth["cascade_upper_formants"] is False
